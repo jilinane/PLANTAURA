@@ -1,0 +1,155 @@
+name: PlantAura APK
+
+on:
+  workflow_dispatch:
+
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK
+        run: |
+          sdkmanager \
+            "platforms;android-36" \
+            "build-tools;36.0.0"
+
+      - name: Check project files
+        run: |
+          echo "Project files:"
+
+          ls -la
+
+          test -f AndroidManifest.xml
+          test -f MainActivity.java
+          test -f assets/index.html
+
+          echo "All files found"
+
+      - name: Prepare directories
+        run: |
+          mkdir -p build/classes
+          mkdir -p build/dex
+          mkdir -p output
+
+      - name: Build Android resources
+        run: |
+          SDK="$ANDROID_HOME"
+          TOOLS="$SDK/build-tools/36.0.0"
+
+          "$TOOLS/aapt2" link \
+            -o build/base.apk \
+            -I "$SDK/platforms/android-36/android.jar" \
+            --manifest AndroidManifest.xml \
+            -A assets
+
+      - name: Compile Java
+        run: |
+          SDK="$ANDROID_HOME"
+
+          javac \
+            -encoding UTF-8 \
+            -source 8 \
+            -target 8 \
+            -classpath "$SDK/platforms/android-36/android.jar" \
+            -d build/classes \
+            MainActivity.java
+
+      - name: Compile DEX
+        run: |
+          SDK="$ANDROID_HOME"
+          TOOLS="$SDK/build-tools/36.0.0"
+
+          jar cf build/classes.jar \
+            -C build/classes .
+
+          "$TOOLS/d8" \
+            --lib "$SDK/platforms/android-36/android.jar" \
+            --min-api 29 \
+            --output build/dex \
+            build/classes.jar
+
+      - name: Package APK
+        run: |
+          cp build/base.apk build/unsigned.apk
+
+          zip -j \
+            build/unsigned.apk \
+            build/dex/classes.dex
+
+      - name: Align APK
+        run: |
+          TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+
+          "$TOOLS/zipalign" \
+            -f 4 \
+            build/unsigned.apk \
+            build/aligned.apk
+
+      - name: Create automatic debug key
+        run: |
+          keytool -genkeypair \
+            -keystore build/debug.keystore \
+            -storepass android \
+            -keypass android \
+            -alias androiddebugkey \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US" \
+            -noprompt
+
+      - name: Create installable APK
+        run: |
+          TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+
+          "$TOOLS/apksigner" sign \
+            --ks build/debug.keystore \
+            --ks-key-alias androiddebugkey \
+            --ks-pass pass:android \
+            --key-pass pass:android \
+            --out output/PlantAura.apk \
+            build/aligned.apk
+
+      - name: Verify APK
+        run: |
+          TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+
+          "$TOOLS/apksigner" verify \
+            --verbose \
+            output/PlantAura.apk
+
+          echo "PlantAura APK created successfully"
+
+          ls -lh output/PlantAura.apk
+
+      - name: Download PlantAura
+        uses: actions/upload-artifact@v4
+        with:
+          name: PlantAura
+          path: output/PlantAura.apk
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
