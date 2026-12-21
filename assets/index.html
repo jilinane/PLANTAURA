@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+ content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#174c37">
+
+<title>PlantAura</title>
+
+<style>
+:root{
+ --bg:#f1f5f1;
+ --card:#ffffff;
+ --text:#182d22;
+ --muted:#728078;
+ --green:#21734d;
+ --soft:#e0f1e6;
+ --border:#e0e8e2;
+ --blue:#2879c5;
+ --red:#c24b42;
+}
+
+*{
+ box-sizing:border-box;
+ -webkit-tap-highlight-color:transparent;
+}
+
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:system-ui,sans-serif;
+ padding-bottom:100px;
+}
+
+body.dark{
+ --bg:#101a15;
+ --card:#1b2a21;
+ --text:#e2eee6;
+ --muted:#a1b4a7;
+ --green:#369865;
+ --soft:#274636;
+ --border:#35463c;
+ --blue:#77b8ff;
+ --red:#ff8f83;
+}
+
+header{
+ background:linear-gradient(135deg,#123b2a,#26794f);
+ color:white;
+ padding:24px 20px 32px;
+ border-radius:0 0 30px 30px;
+}
+
+h1,h2,h3,p{
+ margin:0;
+}
+
+h1{
+ font-size:29px;
+ letter-spacing:-1px;
+}
+
+.subtitle{
+ opacity:.82;
+ font-size:13px;
+ margin-top:6px;
+}
+
+.stats{
+ display:flex;
+ gap:8px;
+ margin-top:22px;
+}
+
+.stat{
+ flex:1;
+ padding:14px 8px;
+ background:#ffffff19;
+ border:1px solid #ffffff20;
+ border-radius:17px;
+ text-align:center;
+}
+
+.stat b{
+ display:block;
+ font-size:25px;
+}
+
+.stat span{
+ font-size:11px;
+}
+
+main{
+ padding:16px;
+ max-width:900px;
+ margin:auto;
+}
+
+button,input,select,textarea{
+ font:inherit;
+}
+
+button{
+ padding:13px 15px;
+ border:0;
+ border-radius:15px;
+ background:var(--green);
+ color:white;
+ cursor:pointer;
+ font-weight:600;
+}
+
+button:active{
+ transform:scale(.97);
+}
+
+.secondary{
+ background:var(--soft);
+ color:var(--text);
+}
+
+.danger{
+ background:var(--red);
+}
+
+input,select,textarea{
+ width:100%;
+ padding:13px;
+ border:1px solid var(--border);
+ border-radius:13px;
+ background:var(--card);
+ color:var(--text);
+ outline:none;
+ font-size:16px;
+}
+
+input[type=checkbox]{
+ width:20px;
+ height:20px;
+ accent-color:var(--green);
+}
+
+label{
+ display:block;
+ margin:13px 0 6px;
+ font-size:14px;
+ color:var(--muted);
+}
+
+.row{
+ display:flex;
+ gap:9px;
+ align-items:center;
+}
+
+.row>*{
+ flex:1;
+ min-width:0;
+}
+
+.section{
+ margin:17px 0;
+}
+
+.box{
+ background:var(--card);
+ border:1px solid var(--border);
+ border-radius:21px;
+ padding:16px;
+ margin-bottom:14px;
+}
+
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;
+}
+
+.plant{
+ background:var(--card);
+ border:1px solid var(--border);
+ border-radius:21px;
+ overflow:hidden;
+}
+
+.photo{
+ height:150px;
+ background:var(--soft);
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:65px;
+ position:relative;
+}
+
+.photo img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+}
+
+.number{
+ position:absolute;
+ left:9px;
+ top:9px;
+ padding:5px 10px;
+ background:#12291dcc;
+ color:white;
+ font-size:12px;
+ border-radius:12px;
+}
+
+.info{
+ padding:12px;
+}
+
+.info h3{
+ font-size:16px;
+ overflow-wrap:anywhere;
+}
+
+.small{
+ color:var(--muted);
+ font-size:13px;
+ line-height:1.5;
+}
+
+.water{
+ font-size:13px;
+ color:var(--blue);
+ margin:10px 0;
+ font-weight:600;
+}
+
+.overdue{
+ color:var(--red);
+}
+
+.full{
+ width:100%;
+}
+
+nav{
+ position:fixed;
+ bottom:0;
+ left:0;
+ right:0;
+ background:var(--card);
+ display:flex;
+ padding:10px 5px 13px;
+ border-top:1px solid var(--border);
+ z-index:10;
+}
+
+nav button{
+ background:none;
+ color:var(--muted);
+ flex:1;
+ padding:5px 2px;
+ font-size:11px;
+ border-radius:12px;
+}
+
+nav button span{
+ display:block;
+ font-size:23px;
+ margin-bottom:4px;
+}
+
+nav button.active{
+ background:var(--soft);
+ color:var(--text);
+}
+
+dialog{
+ width:min(94%,520px);
+ max-height:88vh;
+ padding:20px;
+ border:1px solid var(--border);
+ border-radius:24px;
+ background:var(--card);
+ color:var(--text);
+ overflow:auto;
+}
+
+dialog::backdrop{
+ background:#0008;
+}
+
+.empty{
+ text-align:center;
+ padding:40px 10px;
+ color:var(--muted);
+}
+
+.preview{
+ width:100%;
+ max-height:300px;
+ object-fit:cover;
+ border-radius:16px;
+ margin-top:12px;
+}
+
+.event{
+ padding:12px 0;
+ border-bottom:1px solid var(--border);
+}
+
+.switch{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:12px 0;
+}
+
+#toast{
+ display:none;
+ position:fixed;
+ bottom:95px;
+ background:#173f2c;
+ color:white;
+ padding:15px 20px;
+ border-radius:18px;
+ left:50%;
+ transform:translateX(-50%);
+ white-space:nowrap;
+ z-index:100;
+}
+
+@media(min-width:620px){
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+@media(min-width:850px){
+ .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <h1>🌿 PlantAura</h1>
+ <div class="subtitle" id="today"></div>
+
+ <div class="stats">
+  <div class="stat">
+   <b id="total">0</b>
+   <span>Растений</span>
+  </div>
+
+  <div class="stat">
+   <b id="due">0</b>
+   <span>Проверить</span>
+  </div>
+
+  <div class="stat">
+   <b id="later">0</b>
+   <span>По графику</span>
+  </div>
+ </div>
+</header>
+
+<main id="content"></main>
+
+<nav>
+ <button onclick="page('home')" id="nav-home">
+  <span>🌱</span>Растения
+ </button>
+
+ <button onclick="page('calendar')" id="nav-calendar">
+  <span>📅</span>Календарь
+ </button>
+
+ <button onclick="editPlant()" style="font-size:14px">
+  <span>➕</span>Добавить
+ </button>
+
+ <button onclick="page('library')" id="nav-library">
+  <span>📚</span>Справочник
+ </button>
+
+ <button onclick="page('settings')" id="nav-settings">
+  <span>⚙️</span>Настройки
+ </button>
+</nav>
+
+<dialog id="modal"></dialog>
+
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const native = typeof Android !== "undefined";
+
+const db = {
+ "Монстера":[7,"Яркий рассеянный свет. Проверяйте просыхание верхнего слоя грунта."],
+ "Фикус":[8,"Рассеянный свет. Избегайте застоя воды и резких перестановок."],
+ "Фикус Бенджамина":[7,"Стабильное освещение, без холодных сквозняков."],
+ "Фикус каучуконосный":[9,"Яркий рассеянный свет. Умеренный полив."],
+ "Алоэ":[18,"Много света. Между поливами грунт должен хорошо просыхать."],
+ "Кактус":[21,"Яркий свет. Зимой учитывайте период покоя."],
+ "Замиокулькас":[18,"Поливайте только после хорошего просыхания грунта."],
+ "Сансевиерия":[18,"Не допускайте сырости и застоя воды."],
+ "Драцена":[9,"Рассеянное освещение. Проверяйте состояние грунта."],
+ "Спатифиллум":[4,"Не допускайте длительного пересыхания и заболачивания."],
+ "Орхидея фаленопсис":[8,"Оценивайте состояние корней и просыхание коры."],
+ "Калатея":[5,"Рассеянный свет, стабильная влажность без переувлажнения."],
+ "Хлорофитум":[7,"Яркий рассеянный свет. Умеренный полив."],
+ "Антуриум":[6,"Воздухопроницаемый субстрат. Без застоя воды."],
+ "Толстянка":[15,"Яркое освещение. Просушивайте грунт."],
+ "Бегония":[5,"Рассеянный свет, умеренная влажность грунта."],
+ "Фиалка":[5,"Избегайте попадания воды в центр розетки."],
+ "Пеларгония":[6,"Хорошее освещение. Не допускайте постоянной сырости."],
+ "Юкка":[12,"Яркий свет и хороший дренаж."],
+ "Шеффлера":[8,"Рассеянное освещение. Проверяйте грунт."],
+ "Эпипремнум":[7,"Рассеянный свет. Не допускайте заболачивания."],
+ "Филодендрон":[7,"Воздухопроницаемый субстрат и рассеянный свет."],
+ "Диффенбахия":[7,"Тёплое помещение. Сок токсичен."],
+ "Каланхоэ":[14,"Много света. Просушивайте грунт."],
+ "Лимон":[5,"Яркий свет. Следите за влажностью корневого кома."],
+ "Яблоня":[7,"Проверяйте влажность почвы с учётом осадков и возраста дерева."],
+ "Груша":[7,"Учитывайте осадки и состояние почвы в корневой зоне."],
+ "Вишня":[8,"Не допускайте длительного застоя воды."],
+ "Черешня":[8,"Хороший дренаж. Учитывайте осадки."],
+ "Слива":[7,"Проверяйте влажность почвы во время роста плодов."],
+ "Смородина":[5,"Контролируйте влажность в период формирования ягод."],
+ "Малина":[5,"Особенно важен контроль влажности во время плодоношения."],
+ "Клубника":[3,"Следите за равномерной влажностью почвы."],
+ "Роза":[5,"Поливайте под корень с учётом погоды."],
+ "Гортензия":[4,"Не допускайте длительного пересыхания грунта."],
+ "Туя":[7,"Проверяйте влажность почвы, особенно после посадки."],
+ "Виноград":[10,"Учитывайте сезон и влажность корневой зоны."],
+ "Томат":[3,"Поддерживайте равномерную влажность без заболачивания."],
+ "Огурец":[2,"Чаще проверяйте влажность в жаркую погоду."],
+ "Перец":[3,"Следите за состоянием грунта и температурой."]
+};
+
+const defaults={
+ nextId:1,
+ plants:[],
+ settings:{
+  region:"Калининградская область",
+  time:"09:00",
+  notifications:true,
+  dark:false,
+  ai:"balance"
+ }
+};
+
+let state;
+
+try{
+ const raw=native
+  ? Android.load()
+  : localStorage.getItem("PlantAura");
+
+ state=raw ? JSON.parse(raw) : defaults;
+}catch(e){
+ state=defaults;
+ alert("Ошибка чтения данных. Проверьте хранилище.");
+}
+
+let current="home";
+let photo="";
+let search="";
+let filter="Все";
+let toastTimer;
+
+function esc(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
+}
+
+function dateKey(d=new Date()){
+ return [
+  d.getFullYear(),
+  String(d.getMonth()+1).padStart(2,"0"),
+  String(d.getDate()).padStart(2,"0")
+ ].join("-");
+}
+
+function plusDays(key,n){
+ const d=new Date(key+"T12:00:00");
+ d.setDate(d.getDate()+Number(n));
+ return dateKey(d);
+}
+
+function formatDate(key){
+ return new Date(key+"T12:00:00")
+  .toLocaleDateString("ru-RU",{
+   day:"numeric",
+   month:"long",
+   year:"numeric"
+  });
+}
+
+function daysLeft(p){
+ const a=Date.parse(p.next+"T00:00:00Z");
+ const b=Date.parse(dateKey()+"T00:00:00Z");
+ return Math.round((a-b)/86400000);
+}
+
+function toast(text){
+ clearTimeout(toastTimer);
+ $("toast").textContent=text;
+ $("toast").style.display="block";
+ toastTimer=setTimeout(()=>{
+  $("toast").style.display="none";
+ },2300);
+}
+
+function save(){
+ try{
+  const raw=JSON.stringify(state);
+
+  if(native){
+   if(!Android.save(raw)){
+    alert("Не удалось сохранить данные");
+    return false;
+   }
+  }else{
+   localStorage.setItem("PlantAura",raw);
+  }
+
+  return true;
+ }catch(e){
+  alert("Ошибка сохранения: "+e.message);
+  return false;
+ }
+}
+
+function updateHeader(){
+ $("today").textContent=new Date()
+ .toLocaleDateString("ru-RU",{
+  weekday:"long",
+  day:"numeric",
+  month:"long"
+ });
+
+ const n=state.plants.filter(p=>daysLeft(p)<=0).length;
+
+ $("total").textContent=state.plants.length;
+ $("due").textContent=n;
+ $("later").textContent=state.plants.length-n;
+
+ document.body.classList.toggle("dark",state.settings.dark);
+}
+
+function page(name){
+ current=name;
+ updateHeader();
+
+ document.querySelectorAll("nav button")
+  .forEach(b=>b.classList.remove("active"));
+
+ $("nav-"+name)?.classList.add("active");
+
+ if(name==="home")home();
+ if(name==="calendar")calendar();
+ if(name==="library")library();
+ if(name==="settings")settings();
+
+ window.scrollTo(0,0);
+}
+
+function waterLabel(p){
+ const d=daysLeft(p);
+
+ if(d<0)return `Проверка просрочена: ${-d} дн.`;
+ if(d===0)return "Проверить сегодня";
+ if(d===1)return "Проверить завтра";
+
+ return `Через ${d} дн.`;
+}
+
+function home(){
+ $("content").innerHTML=`
+ <div class="row">
+  <button onclick="waterAll()">💧 Полил все</button>
+  <button class="secondary"
+   onclick="editPlant()">＋ Добавить</button>
+ </div>
+
+ <div class="section">
+  <input id="search" placeholder="🔍 Название или номер"
+   value="${esc(search)}"
+   oninput="search=this.value;renderPlants()">
+ </div>
+
+ <div class="section">
+  <select id="filter"
+   onchange="filter=this.value;renderPlants()">
+   ${["Все","Дом","Сад","Огород","Теплица","Балкон","Проверить сегодня"]
+    .map(x=>`<option ${filter===x?"selected":""}>${x}</option>`)
+    .join("")}
+  </select>
+ </div>
+
+ <div id="plants"></div>`;
+
+ renderPlants();
+}
+
+function renderPlants(){
+ const list=state.plants.filter(p=>{
+  const q=search.toLowerCase();
+
+  const match=
+   (p.name+" "+p.species+" "+p.id+" "+p.room)
+   .toLowerCase().includes(q);
+
+  return match && (
+   filter==="Все" ||
+   filter===p.place ||
+   (filter==="Проверить сегодня" && daysLeft(p)<=0)
+  );
+ });
+
+ if(!list.length){
+  $("plants").innerHTML=`
+   <div class="empty">
+    <div style="font-size:70px">🪴</div>
+    <h3>Растений пока нет</h3>
+    <p style="margin:12px">Добавьте растение или измените фильтр.</p>
+    <button onclick="editPlant()">Добавить растение</button>
+   </div>`;
+  return;
+ }
+
+ $("plants").innerHTML=`
+ <div class="grid">
+ ${list.map(p=>`
+  <article class="plant">
+   <div onclick="details(${p.id})">
+    <div class="photo">
+     ${p.photo
+      ?`<img src="${esc(p.photo)}" loading="lazy">`
+      :"🪴"}
+     <span class="number">№${p.id}</span>
+    </div>
+
+    <div class="info">
+     <h3>${esc(p.name)}</h3>
+     <div class="small">${esc(p.room||p.place)}</div>
+     <div class="water ${daysLeft(p)<0?"overdue":""}">
+      💧 ${waterLabel(p)}
+     </div>
+    </div>
+   </div>
+
+   <div style="padding:0 12px 12px">
+    <button class="full" onclick="water(${p.id})">
+     💧 Полил
+    </button>
+   </div>
+  </article>
+ `).join("")}
+ </div>`;
+}
+
+function editPlant(id){
+ const p=state.plants.find(x=>x.id===id);
+
+ photo=p?.photo||"";
+
+ $("modal").innerHTML=`
+ <h2>${p?"Редактировать":"Новое растение"}</h2>
+
+ <img id="preview" class="preview"
+ ${photo?`src="${esc(photo)}"`:'style="display:none"'}>
+
+ <label>Фотография</label>
+ <input type="file" accept="image/*"
+  onchange="readPhoto(this)">
+
+ <label>Вид растения</label>
+
+ <input id="species" list="speciesList"
+  placeholder="Например, Монстера"
+  value="${esc(p?.species||"")}"
+  onchange="suggestSpecies()">
+
+ <datalist id="speciesList">
+  ${Object.keys(db).map(x=>`<option value="${esc(x)}">`).join("")}
+ </datalist>
+
+ <label>Название карточки</label>
+ <input id="name"
+  value="${esc(p?.name||"")}"
+  placeholder="Монстера у окна">
+
+ <label>Группа</label>
+ <select id="place">
+ ${["Дом","Сад","Огород","Теплица","Балкон"]
+  .map(x=>`<option ${p?.place===x?"selected":""}>${x}</option>`)
+  .join("")}
+ </select>
+
+ <label>Комната или место</label>
+ <input id="room"
+ value="${esc(p?.room||"")}"
+ placeholder="Гостиная, участок №1...">
+
+ <label>Дата последнего полива</label>
+ <input type="date" id="last"
+ max="${dateKey()}" value="${p?.last||""}">
+
+ <label>Проверять грунт каждые, дней</label>
+ <input type="number" id="interval"
+ min="1" max="365" value="${p?.interval||7}">
+
+ <label>Диаметр горшка, см</label>
+ <input type="number" id="pot"
+ value="${esc(p?.pot||"")}" min="1">
+
+ <label>Заметки</label>
+ <textarea id="notes" rows="3">${esc(p?.notes||"")}</textarea>
+
+ <div class="switch">
+  <span>Напоминания</span>
+  <input id="notify" type="checkbox"
+  ${p?.notify===false?"":"checked"}>
+ </div>
+
+ <div class="row section">
+  <button class="secondary"
+   onclick="$('modal').close()">Отмена</button>
+  <button onclick="storePlant(${id||0})">
+   Сохранить
+  </button>
+ </div>`;
+
+ if(!$("modal").open)$("modal").showModal();
+}
+
+function readPhoto(input){
+ const file=input.files[0];
+
+ if(!file)return;
+
+ const img=new Image();
+ const url=URL.createObjectURL(file);
+
+ img.onload=()=>{
+  const scale=Math.min(1,600/Math.max(img.width,img.height));
+  const canvas=document.createElement("canvas");
+
+  canvas.width=Math.round(img.width*scale);
+  canvas.height=Math.round(img.height*scale);
+
+  canvas.getContext("2d")
+   .drawImage(img,0,0,canvas.width,canvas.height);
+
+  photo=canvas.toDataURL("image/jpeg",.72);
+
+  $("preview").src=photo;
+  $("preview").style.display="block";
+
+  URL.revokeObjectURL(url);
+ };
+
+ img.onerror=()=>{
+  URL.revokeObjectURL(url);
+  alert("Не удалось прочитать фотографию");
+ };
+
+ img.src=url;
+}
+
+function suggestSpecies(){
+ const first=Object.keys(db)
+  .find(x=>x.toLowerCase()===$("species").value.toLowerCase());
+
+ if(!first)return;
+
+ $("species").value=first;
+ $("interval").value=db[first][0];
+
+ if(!$("name").value)$("name").value=first;
+}
+
+function storePlant(id){
+ const name=$("name").value.trim() ||
+ $("species").value.trim();
+
+ const interval=Number($("interval").value);
+
+ if(!name){
+  alert("Введите название растения");
+  return;
+ }
+
+ if(!Number.isInteger(interval)||interval<1||interval>365){
+  alert("Интервал должен быть от 1 до 365 дней");
+  return;
+ }
+
+ const old=state.plants.find(p=>p.id===id);
+ const last=$("last").value;
+
+ if(last && last>dateKey()){
+  alert("Полив не может быть в будущем");
+  return;
+ }
+
+ const p={
+  id:old?old.id:state.nextId++,
+  name,
+  species:$("species").value.trim(),
+  place:$("place").value,
+  room:$("room").value.trim(),
+  last,
+  interval,
+  pot:$("pot").value,
+  notes:$("notes").value,
+  notify:$("notify").checked,
+  photo,
+  next:old && old.last===last && old.interval===interval
+   ?old.next
+   :last?plusDays(last,interval):dateKey(),
+  history:old?.history||[]
+ };
+
+ if(last && (!old||old.last!==last)){
+  p.history.push({
+   date:last,
+   action:"Указан последний полив"
+  });
+ }
+
+ if(old){
+  state.plants[state.plants.indexOf(old)]=p;
+ }else{
+  state.plants.push(p);
+ }
+
+ if(!save())return;
+
+ $("modal").close();
+
+ filter="Все";
+ search="";
+
+ page("home");
+ toast("Растение сохранено");
+}
+
+function details(id){
+ const p=state.plants.find(x=>x.id===id);
+
+ $("modal").innerHTML=`
+ <h2>№${p.id} ${esc(p.name)}</h2>
+
+ ${p.photo?`<img class="preview" src="${esc(p.photo)}">`:""}
+
+ <div class="section">
+  <p>🌱 ${esc(p.species||"Вид не указан")}</p>
+  <p>📍 ${esc(p.place)} ${esc(p.room)}</p>
+  <p>🪴 Горшок: ${esc(p.pot||"—")} см</p>
+ </div>
+
+ <div class="box">
+  <h3>💧 Полив</h3>
+  <p class="section">
+   Последний: ${p.last?formatDate(p.last):"Не указан"}
+  </p>
+  <p>Следующая проверка:</p>
+  <b>${formatDate(p.next)}</b>
+  <p class="small">Интервал: ${p.interval} дн.</p>
+ </div>
+
+ <div class="box">
+  <h3>Рекомендации</h3>
+  <p class="section">
+   ${esc(db[p.species]?.[1]||
+   "Для этого растения пока нет встроенной рекомендации.")}
+  </p>
+  <p class="small">Перед поливом проверяйте влажность грунта.</p>
+ </div>
+
+ <p>${esc(p.notes)}</p>
+
+ <div class="row section">
+  <button onclick="water(${id})">💧 Полил</button>
+  <button class="secondary" onclick="postpone(${id})">
+   Отложить
+  </button>
+ </div>
+
+ <h3>История</h3>
+
+ ${p.history.slice().reverse().map(h=>`
+  <div class="event">
+   <b>${esc(h.action)}</b>
+   <div class="small">${formatDate(h.date)}</div>
+  </div>
+ `).join("")||'<p class="small">Пока пусто</p>'}
+
+ <div class="row section">
+  <button onclick="editPlant(${id})">Изменить</button>
+  <button class="danger" onclick="removePlant(${id})">
+   Удалить
+  </button>
+ </div>
+
+ <button class="secondary full"
+ onclick="$('modal').close()">Закрыть</button>`;
+
+ if(!$("modal").open)$("modal").showModal();
+}
+
+function markWatered(p){
+ p.last=dateKey();
+ p.next=plusDays(p.last,p.interval);
+
+ p.history.push({
+  date:p.last,
+  action:"Полив"
+ });
+}
+
+function water(id){
+ const p=state.plants.find(x=>x.id===id);
+
+ if(p.last===dateKey() &&
+ !confirm("Сегодня растение уже поливали. Записать ещё один полив?")){
+  return;
+ }
+
+ markWatered(p);
+
+ if(!save())return;
+
+ $("modal").close();
+ page(current);
+ toast("Полив записан");
+}
+
+function waterAll(){
+ if(!state.plants.length)return;
+
+ if(!confirm(
+  "Подтверждаете, что действительно полили все растения? "+
+  "Индивидуальные даты будут пересчитаны."
+ ))return;
+
+ state.plants.forEach(markWatered);
+
+ if(save()){
+  page("home");
+  toast("Все поливы записаны");
+ }
+}
+
+function postpone(id){
+ const p=state.plants.find(x=>x.id===id);
+ const days=Number(prompt("На сколько дней отложить проверку?","2"));
+
+ if(!Number.isInteger(days)||days<1||days>365)return;
+
+ p.next=plusDays(dateKey(),days);
+
+ p.history.push({
+  date:dateKey(),
+  action:`Проверка перенесена на ${days} дн.`
+ });
+
+ if(save()){
+  $("modal").close();
+  page(current);
+ }
+}
+
+function removePlant(id){
+ if(!confirm("Удалить растение и всю его историю?"))return;
+
+ state.plants=state.plants.filter(p=>p.id!==id);
+
+ if(save()){
+  $("modal").close();
+  page("home");
+ }
+}
+
+function calendar(){
+ const list=[...state.plants].sort(
+  (a,b)=>a.next.localeCompare(b.next)
+ );
+
+ $("content").innerHTML=`
+ <h2 class="section">📅 Календарь ухода</h2>
+
+ ${list.map(p=>`
+  <div class="box">
+   <div onclick="details(${p.id})">
+    <h3>№${p.id} ${esc(p.name)}</h3>
+    <div class="water ${daysLeft(p)<0?"overdue":""}">
+     ${formatDate(p.next)}
+    </div>
+    <p class="small">${waterLabel(p)}</p>
+   </div>
+
+   <div class="row section">
+    <button onclick="water(${p.id})">Полил</button>
+    <button class="secondary"
+     onclick="postpone(${p.id})">Перенести</button>
+   </div>
+  </div>
+ `).join("")||'<div class="empty">Нет записей</div>'}`;
+}
+
+function library(){
+ $("content").innerHTML=`
+ <h2 class="section">📚 Справочник</h2>
+
+ <div class="box">
+  <p>Интервалы — ориентиры для проверки грунта,
+  а не обязательные даты полива.</p>
+ </div>
+
+ <input placeholder="Найти растение"
+ oninput="renderLibrary(this.value)">
+
+ <div id="articles" class="section"></div>`;
+
+ renderLibrary("");
+}
+
+function renderLibrary(q){
+ $("articles").innerHTML=Object.entries(db)
+ .filter(([name])=>name.toLowerCase().includes(q.toLowerCase()))
+ .map(([name,data])=>`
+  <div class="box">
+   <h3>🌿 ${esc(name)}</h3>
+   <p class="section">${esc(data[1])}</p>
+   <p class="small">Первая проверка через ${data[0]} дн.</p>
+  </div>
+ `).join("");
+}
+
+function settings(){
+ const s=state.settings;
+
+ $("content").innerHTML=`
+ <h2 class="section">⚙️ Настройки</h2>
+
+ <div class="box">
+  <h3>Регион</h3>
+  <label>Область или населённый пункт</label>
+  <input id="region" value="${esc(s.region)}">
+ </div>
+
+ <div class="box">
+  <h3>Напоминания</h3>
+
+  <div class="switch">
+   <span>Уведомления</span>
+   <input id="notifications" type="checkbox"
+   ${s.notifications?"checked":""}>
+  </div>
+
+  <label>Время проверки растений</label>
+  <input type="time" id="time"
+   value="${esc(s.time)}">
+
+  <div class="section">
+   <button class="secondary full"
+   onclick="testNotify()">Проверить уведомление</button>
+  </div>
+ </div>
+
+ <div class="box">
+  <div class="switch">
+   <span>🌙 Тёмная тема</span>
+   <input id="dark" type="checkbox" ${s.dark?"checked":""}>
+  </div>
+ </div>
+
+ <div class="box">
+  <h3>Искусственный интеллект</h3>
+
+  <label>Предпочтительный режим</label>
+  <select id="ai">
+   <option value="eco">Экономичный</option>
+   <option value="balance">Сбалансированный</option>
+   <option value="quality">Максимальное качество</option>
+   <option value="hybrid">Гибридный</option>
+  </select>
+
+  <p class="small section">
+   Модели пока не установлены.
+   Настройка сохраняется для следующих версий.
+  </p>
+ </div>
+
+ <button class="full" onclick="saveSettings()">
+  Сохранить настройки
+ </button>
+
+ <div class="box section">
+  <h3>PlantAura</h3>
+  <p class="small">Версия 0.1.0</p>
+  <p class="small">${native?"Android":"Браузер"}</p>
+  <p class="small">Растений: ${state.plants.length}</p>
+ </div>`;
+
+ $("ai").value=s.ai;
+}
+
+function testNotify(){
+ if(native){
+  Android.testNotification();
+ }else{
+  alert("Уведомления доступны в APK");
+ }
+}
+
+function saveSettings(){
+ state.settings={
+  region:$("region").value.trim(),
+  time:$("time").value||"09:00",
+  notifications:$("notifications").checked,
+  dark:$("dark").checked,
+  ai:$("ai").value
+ };
+
+ if(save()){
+  page("settings");
+  toast("Настройки сохранены");
+ }
+}
+
+document.addEventListener("visibilitychange",()=>{
+ if(!document.hidden && !$("modal").open){
+  page(current);
+ }
+});
+
+page("home");
+</script>
+
+</body>
+</html>
