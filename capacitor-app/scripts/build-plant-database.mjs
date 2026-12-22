@@ -21,7 +21,7 @@ for (let offset = 0; records.size < target && offset < 100000; offset += limit) 
   let payload;
   for (let attempt = 0; attempt < 4; attempt++) {
     try {
-      const response = await fetch(url, { headers: { 'accept': 'application/json', 'user-agent': 'PlantAura botanical catalogue build' } });
+      const response = await fetch(url, { headers: { 'accept': 'application/json', 'user-agent': 'PlantAura botanical catalogue build' }, signal: AbortSignal.timeout(20000) });
       if (!response.ok) throw new Error(`GBIF HTTP ${response.status}`);
       payload = await response.json();
       break;
@@ -31,7 +31,7 @@ for (let offset = 0; records.size < target && offset < 100000; offset += limit) 
     }
   }
   for (const taxon of payload.results || []) {
-    if (!taxon.canonicalName || taxon.rank !== 'SPECIES' || taxon.taxonomicStatus !== 'ACCEPTED') continue;
+    if (!taxon.canonicalName || taxon.rank !== 'SPECIES' || (taxon.taxonomicStatus && taxon.taxonomicStatus !== 'ACCEPTED')) continue;
     const scientific = taxon.canonicalName.trim();
     const key = scientific.toLowerCase();
     const vernacular = Array.isArray(taxon.vernacularNames) ? taxon.vernacularNames : [];
@@ -63,7 +63,8 @@ for (let offset = 0; records.size < target && offset < 100000; offset += limit) 
     }
   }
   if (payload.endOfRecords || !(payload.results || []).length) break;
-  await wait(250);
+  console.log(`GBIF page ${Math.floor(offset / limit) + 1}: ${records.size} catalogue entries`);
+  await wait(350);
 }
 
 const plants = [...records.values()].slice(0, target);
