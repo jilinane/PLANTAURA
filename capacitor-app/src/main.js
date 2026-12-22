@@ -140,7 +140,7 @@ function handleAction(action,id){
  if(action==='catalog-add'){const was=plants.length;addCatalog(id);if(plants.length>was)document.querySelector('#plant-dialog')?.close();return;}
  if(action==='more-catalog'){catalogLimit+=24;drawCatalog();return;}
  if(action==='water'){toggleWater(id);return;}
- if(action==='edit-plant'){const p=plants.find(x=>x.id===Number(id));if(p)manualForm(p);return;}
+ if(action==='edit-plant'){const p=plants.find(x=>x.id===Number(id));if(p){document.querySelector('#plant-dialog').close();manualForm(p);}return;}
  if(action==='edit-save'){const p=plants.find(x=>x.id===Number(id));if(!p)return;const d=document.querySelector('#plant-dialog');p.seasons=p.seasons||{};seasonKeys.forEach(k=>p.seasons[k]=Number(d.querySelector('[data-season="'+k+'"]').value));p.interval=p.seasons[season()];p.location=d.querySelector('#edit-location').value.trim();savePlants();d.close();render();showToast('Настройки ухода сохранены');return;}
  if(action==='delete-plant'){if(!confirm('Удалить растение из коллекции?'))return;plants=plants.filter(x=>x.id!==Number(id));savePlants();document.querySelector('#plant-dialog').close();render();showToast('Растение удалено');return;}
  if(action==='save-ai'){saveAi();return;}
@@ -189,5 +189,5 @@ async function measureLight(){
 }
 function closeCamera(){const d=document.querySelector('#camera-dialog');d._stream?.getTracks().forEach(t=>t.stop());d.close();}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const action=b.dataset.action;if(action==='close-camera'){closeCamera();return;}if(action==='capture-light')return;handleAction(action,b.dataset.id);});
-document.addEventListener('change',e=>{if(e.target.id==='manual-light'){settings.brightnessLabel=e.target.value;settings.brightnessLux=null;saveSettings();const r=document.querySelector('#brightness-result');if(r)r.innerHTML='<b>'+esc(settings.brightnessLabel)+'</b><small>Выбрано вручную</small>'; }});
+document.addEventListener('change',e=>{if(e.target.id==='ai-provider'){const ep=document.querySelector('#ai-endpoint'),model=document.querySelector('#ai-model');if(e.target.value==='qwen'){ep.value='https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions';model.value='qwen-plus';}else if(e.target.value==='openai'){ep.value='https://api.openai.com/v1/chat/completions';model.value='gpt-4o-mini';}}if(e.target.id==='manual-light'){settings.brightnessLabel=e.target.value;settings.brightnessLux=null;saveSettings();const r=document.querySelector('#brightness-result');if(r)r.innerHTML='<b>'+esc(settings.brightnessLabel)+'</b><small>Выбрано вручную</small>'; }});
 render();
