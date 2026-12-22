@@ -167,8 +167,9 @@ async function identifyPlant(){
  const button=document.querySelector('#identify-submit'),results=document.querySelector('#identify-results');
  if(button){button.disabled=true;button.textContent='Определяю…';}if(results)results.innerHTML='<div class="empty">Анализирую изображение…</div>';
  try{
-  const blob=await (await fetch(pendingImage.dataUrl)).blob();const form=new FormData();form.append('images',blob,'plant.jpg');form.append('organs','auto');form.append('nb-results','5');
-  const response=await fetch('https://my-api.plantnet.org/v2/identify/all?api-key='+encodeURIComponent(settings.plantnetApiKey),{method:'POST',body:form});
+  const blob=await (await fetch(pendingImage.dataUrl)).blob();const form=new FormData();form.append('images',blob,'plant.jpg');form.append('organs','auto');
+  const endpoint='https://my-api.plantnet.org/v2/identify/all?api-key='+encodeURIComponent(settings.plantnetApiKey)+'&nb-results=5';
+  const response=await fetch(endpoint,{method:'POST',body:form});
   const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.message||data.error||('Ошибка сервиса: '+response.status));
   const items=(data.results||[]).slice(0,5);if(!items.length)throw new Error('Растение не распознано. Попробуй другое фото.');
   const html=items.map((r,i)=>{const species=r.species||{};const latin=species.scientificNameWithoutAuthor||species.scientificName||'Неизвестный вид';const common=(species.commonNames||[]).slice(0,3).join(', ');const score=Math.round((r.score||0)*100);const match=catalog.find(x=>String(x.scientific||'').toLowerCase()===latin.toLowerCase());return '<article class="identify-result"><b>'+(i+1)+'. '+esc(common||latin)+'</b><i>'+esc(latin)+'</i><span>'+esc(species.family?.scientificName||'')+' · совпадение '+score+'%</span>'+(match?'<button class="secondary" data-action="catalog-details" data-id="'+esc(match.id)+'">Открыть карточку</button>':'')+'</article>';}).join('');
