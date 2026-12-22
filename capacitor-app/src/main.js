@@ -54,7 +54,7 @@ function gardenScreen(){
 }
 function catalogScreen(){
  const cats=[...new Set(catalog.map(x=>x.category))].sort((a,b)=>a.localeCompare(b,'ru'));
- return `<section class="page-intro"><p class="eyebrow">БОТАНИЧЕСКИЙ СПРАВОЧНИК</p><h1>Каталог <span>растений</span></h1><p class="muted">500 растений с рекомендациями по уходу.</p></section>
+ return `<section class="page-intro"><p class="eyebrow">БОТАНИЧЕСКИЙ СПРАВОЧНИК</p><h1>Каталог <span>растений</span></h1><p class="muted">Более 20 000 видов и таксонов. Для части популярных растений доступны расширенные карточки ухода.</p></section>
  <input id="catalog-search" class="catalog-search" type="search" placeholder="Найти по русскому или латинскому названию…" autocomplete="off">
  <div class="catalog-filters"><select id="catalog-category"><option value="">Все категории</option>${cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div>
  <div id="catalog-count" class="catalog-count">500 растений</div><div id="catalog-results" class="catalog-results"></div>`;
