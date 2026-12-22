@@ -139,3 +139,48 @@ dialog input{width:100%;padding:11px;border:1px solid #52695a;border-radius:10px
 .disease-item ul{padding-left:18px;margin:0}
 .disease-item h5{margin:5px 0 0;font-size:11px}
 .settings-card hr{border:0;border-top:1px solid #ffffff20;margin:20px 0}
+
+
+/* PlantAura: balanced layout and five calm visual themes */
+#screen{width:100%;max-width:680px;margin-inline:auto}
+.topbar{padding-left:max(20px,calc((100vw - 680px)/2));padding-right:max(20px,calc((100vw - 680px)/2))}
+.bottom-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;justify-items:stretch;gap:4px;padding-left:max(8px,calc((100vw - 680px)/2));padding-right:max(8px,calc((100vw - 680px)/2))}
+.bottom-nav button{width:100%;min-height:48px;justify-content:center}
+.bottom-nav button small{font-size:clamp(8px,2.4vw,10px)}
+.summary{display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr) auto;align-items:center}
+.plant-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.plant-action{min-width:88px}
+.section-head{gap:14px}
+.catalog-result,.care-row{min-width:0}
+.settings-card,.plant-card,.care-row,.catalog-result,.tip,.summary{backdrop-filter:blur(14px)}
+.theme-preview-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:14px}
+.theme-swatch{min-height:62px;display:grid;place-items:center;text-align:center;padding:6px;border-radius:12px;font-size:9px;font-weight:700;border:1px solid #ffffff30}
+.sw-transparent{background:#5c806a66;color:#fff}
+.sw-glass{background:linear-gradient(135deg,#ffffff8c,#9cc8b255);backdrop-filter:blur(12px);color:#183329}
+.sw-velvet{background:linear-gradient(135deg,#34283a,#1b2630);color:#f0e8ef}
+.sw-night{background:#101722;color:#dce7f5}
+.sw-day{background:#f3f0e7;color:#34443a}
+html[data-theme="transparent"] body{background:radial-gradient(ellipse at 80% 0%,#8ab99a66,transparent 48%),linear-gradient(145deg,#172c24,#263d32);color:#f5fff7}
+html[data-theme="transparent"] .settings-card,html[data-theme="transparent"] .plant-card,html[data-theme="transparent"] .care-row,html[data-theme="transparent"] .catalog-result,html[data-theme="transparent"] .summary,html[data-theme="transparent"] .tip{background:#d9f2e51c;border-color:#e5fff044;backdrop-filter:blur(22px)}
+html[data-theme="glass"] body{background:radial-gradient(ellipse at 15% 0%,#b9e8d366,transparent 42%),radial-gradient(ellipse at 90% 45%,#7ba5d455,transparent 45%),#17232a}
+html[data-theme="glass"] .topbar,html[data-theme="glass"] .bottom-nav,html[data-theme="glass"] .settings-card,html[data-theme="glass"] .plant-card,html[data-theme="glass"] .care-row,html[data-theme="glass"] .catalog-result,html[data-theme="glass"] .summary,html[data-theme="glass"] .tip{background:linear-gradient(135deg,#ffffff35,#ffffff0c);border:1px solid #ffffff55;backdrop-filter:blur(24px) saturate(1.5);box-shadow:0 12px 34px #00000018}
+html[data-theme="glass"] input,html[data-theme="glass"] select{background:#ffffff25;border-color:#ffffff55;color:inherit}
+html[data-theme="velvet"] body{background:radial-gradient(ellipse at 88% 0%,#49374e 0,transparent 42%),linear-gradient(150deg,#171b22,#20202b 60%,#192923);color:#f0edf2}
+html[data-theme="velvet"] .settings-card,html[data-theme="velvet"] .plant-card,html[data-theme="velvet"] .care-row,html[data-theme="velvet"] .catalog-result,html[data-theme="velvet"] .summary{background:linear-gradient(135deg,#302b38,#202b2b);border-color:#bba9c02b;box-shadow:0 12px 28px #00000020}
+html[data-theme="velvet"] .primary{background:#c8d9c1;color:#23312a}
+html[data-theme="night"] body{background:radial-gradient(ellipse at 80% 0%,#233a54 0,transparent 42%),#0b111b;color:#e5edf8}
+html[data-theme="night"] .topbar,html[data-theme="night"] .bottom-nav{background:#0c1420ed;border-color:#9eb5d322}
+html[data-theme="night"] .settings-card,html[data-theme="night"] .plant-card,html[data-theme="night"] .care-row,html[data-theme="night"] .catalog-result,html[data-theme="night"] .summary{background:#172333;border-color:#9eb5d32b}
+html[data-theme="night"] .primary{background:#b8d4ee;color:#152438}
+html[data-theme="day"] body{background:radial-gradient(ellipse at 85% 0%,#d9e9d4 0,transparent 45%),#f4f2eb;color:#26352d}
+html[data-theme="day"] .topbar,html[data-theme="day"] .bottom-nav{background:#f8f7f1ed;border-color:#50664b24}
+html[data-theme="day"] .brand,html[data-theme="day"] h1,html[data-theme="day"] h2,html[data-theme="day"] h3,html[data-theme="day"] .plant-info b,html[data-theme="day"] .care-row b{color:#26352d}
+html[data-theme="day"] .tagline,html[data-theme="day"] .eyebrow,html[data-theme="day"] .muted,html[data-theme="day"] .care-row small,html[data-theme="day"] .plant-info small{color:#65766a}
+html[data-theme="day"] .settings-card,html[data-theme="day"] .plant-card,html[data-theme="day"] .care-row,html[data-theme="day"] .catalog-result,html[data-theme="day"] .summary,html[data-theme="day"] .tip{background:#ffffffc9;border-color:#526b5526;box-shadow:0 8px 24px #253b2a0b}
+html[data-theme="day"] input,html[data-theme="day"] select{background:#fff;color:#26352d;border-color:#cbd5c8}
+html[data-theme="day"] .bottom-nav button{color:#6b7a6e}
+html[data-theme="day"] .bottom-nav button.nav-active{color:#2f6946}
+html[data-theme="day"] .plant-emoji,html[data-theme="day"] .catalog-leaf{background:#e5eee2}
+html[data-theme="day"] .tip p,html[data-theme="day"] .settings-card p{color:#5d6d61}
+html[data-theme="day"] .primary{background:#356b4b;color:#fff}
+@media(max-width:430px){.theme-preview-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.plant-card{grid-template-columns:minmax(0,1fr) auto}.plant-action{min-width:78px}.summary{gap:10px;padding:15px}.bottom-nav{padding-top:9px}}
