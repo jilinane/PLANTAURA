@@ -148,7 +148,6 @@ function bind(){
  document.querySelector('#catalog-search')?.addEventListener('input',()=>{catalogLimit=24;drawCatalog();});
  document.querySelector('#catalog-category')?.addEventListener('change',()=>{catalogLimit=24;drawCatalog();});
  document.querySelector('#plant-photo')?.addEventListener('change',e=>preparePlantPhoto(e.target.files?.[0]));
-  document.addEventListener('change',e=>{if(e.target.matches('[data-health-photo-input]'))addHealthPhotos(e.target.dataset.healthPhotoInput,e.target.files);});
 }
 function savePlantHealthKey(){const key=document.querySelector('#plant-health-key')?.value.trim();if(!key){showToast('Вставь ключ Kindwise Plant.health');return;}settings.plantHealthApiKey=key;saveSettings();render();showToast('Ключ диагностики сохранён');}
 async function compressHealthPhoto(file){const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});const img=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=data;});const scale=Math.min(1,1000/Math.max(img.width,img.height));const canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);return canvas.toDataURL('image/jpeg',0.72);}
@@ -201,6 +200,6 @@ async function measureLight(){
 }
 function closeCamera(){const d=document.querySelector('#camera-dialog');d._stream?.getTracks().forEach(t=>t.stop());d.close();}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const action=b.dataset.action;if(action==='close-camera'){closeCamera();return;}if(action==='capture-light')return;handleAction(action,b.dataset.id,b.dataset.index);});
-document.addEventListener('change',e=>{if(e.target.id==='manual-light'){settings.brightnessLabel=e.target.value;settings.brightnessLux=null;saveSettings();const r=document.querySelector('#brightness-result');if(r)r.innerHTML='<b>'+esc(settings.brightnessLabel)+'</b><small>Выбрано вручную</small>'; }if(e.target.id==='season-mode'){settings.seasonMode=e.target.value;saveSettings();render();showToast('Сезон обновлён: '+seasonNames[season()]);window.scrollTo(0,0);}});
+document.addEventListener('change',e=>{if(e.target.matches('[data-health-photo-input]'))addHealthPhotos(e.target.dataset.healthPhotoInput,e.target.files);if(e.target.id==='manual-light'){settings.brightnessLabel=e.target.value;settings.brightnessLux=null;saveSettings();const r=document.querySelector('#brightness-result');if(r)r.innerHTML='<b>'+esc(settings.brightnessLabel)+'</b><small>Выбрано вручную</small>'; }if(e.target.id==='season-mode'){settings.seasonMode=e.target.value;saveSettings();render();showToast('Сезон обновлён: '+seasonNames[season()]);window.scrollTo(0,0);}});
 if(location.protocol==='https:'&&'serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 render();
