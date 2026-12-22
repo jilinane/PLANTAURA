@@ -82,7 +82,7 @@ function settingsScreen(){
  <section class="settings-card"><h2>Данные приложения</h2><p>Коллекция хранится локально на устройстве.</p><button class="secondary" data-action="export">Экспортировать коллекцию</button><button class="danger wide" data-action="clear-all">Удалить все растения</button></section>`;
 }
 function render(){
- app.innerHTML=header()+`<main id="screen">${activeTab==='garden'?gardenScreen():activeTab==='catalog'?catalogScreen():activeTab==='care'?careScreen():activeTab==='ai'?aiScreen():settingsScreen()}</main>`+nav()+`<dialog id="plant-dialog"></dialog><dialog id="camera-dialog"><div id="camera-content"></div></dialog>`;
+ app.innerHTML=header()+`<main id="screen">${activeTab==='garden'?gardenScreen():activeTab==='catalog'?catalogScreen():activeTab==='care'?careScreen():activeTab==='identify'?identifyScreen():settingsScreen()}</main>`+nav()+`<dialog id="plant-dialog"></dialog><dialog id="camera-dialog"><div id="camera-content"></div></dialog>`;
  bind();
  if(activeTab==='catalog')drawCatalog();
 }
@@ -142,9 +142,8 @@ function handleAction(action,id){
  if(action==='delete-plant'){if(!confirm('Удалить растение из коллекции?'))return;plants=plants.filter(x=>x.id!==Number(id));savePlants();document.querySelector('#plant-dialog').close();render();showToast('Растение удалено');return;}
  if(action==='choose-photo'){document.querySelector('#plant-photo')?.click();return;}
  if(action==='remove-photo'){pendingImage=null;const p=document.querySelector('#image-preview');if(p)p.innerHTML='';const f=document.querySelector('#plant-photo');if(f)f.value='';return;}
- if(action==='save-ai'){saveAi();return;}
- if(action==='load-local-ai'){loadLocalAI();return;}
- if(action==='unload-local-ai'){unloadLocalAI();return;}
+ if(action==='save-plantnet'){savePlantNetKey();return;}
+ if(action==='identify-plant'){identifyPlant();return;}
  if(action==='measure-light'){measureLight();return;}
  if(action==='capture-light')return;
  if(action==='export'){const blob=new Blob([JSON.stringify(plants,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='plantaura-collection.json';a.click();URL.revokeObjectURL(url);return;}
@@ -155,7 +154,7 @@ function bind(){
 
  document.querySelector('#catalog-search')?.addEventListener('input',()=>{catalogLimit=24;drawCatalog();});
  document.querySelector('#catalog-category')?.addEventListener('change',()=>{catalogLimit=24;drawCatalog();});
- document.querySelector('#ai-form')?.addEventListener('submit',askAI);
+ 
  document.querySelector('#plant-photo')?.addEventListener('change',e=>preparePlantPhoto(e.target.files?.[0]));
 }
 function saveAi(){
