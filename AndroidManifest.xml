@@ -11,64 +11,53 @@
         android:targetSdkVersion="36" />
 
     <uses-permission
-        android:name="android.permission.POST_NOTIFICATIONS"/>
+        android:name="android.permission.POST_NOTIFICATIONS" />
 
     <uses-permission
-        android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+        android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
-
         android:label="PlantAura"
-
         android:allowBackup="false"
-
         android:hardwareAccelerated="true"
-
         android:usesCleartextTraffic="false"
-
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
         <activity
-
             android:name=".MainActivity"
-
             android:exported="true"
-
             android:windowSoftInputMode="adjustResize"
-
             android:configChanges="orientation|screenSize|keyboardHidden">
 
             <intent-filter>
 
                 <action
-                    android:name="android.intent.action.MAIN"/>
+                    android:name="android.intent.action.MAIN" />
 
                 <category
-                    android:name="android.intent.category.LAUNCHER"/>
+                    android:name="android.intent.category.LAUNCHER" />
 
             </intent-filter>
 
         </activity>
 
         <receiver
-
-            android:name=".ReminderReceiver"
-
+            android:name="com.jilinane.plantaura.MainActivity$ReminderReceiver"
             android:exported="false">
 
             <intent-filter>
 
                 <action
-                    android:name="android.intent.action.BOOT_COMPLETED"/>
+                    android:name="android.intent.action.BOOT_COMPLETED" />
 
                 <action
-                    android:name="android.intent.action.TIME_SET"/>
+                    android:name="android.intent.action.TIME_SET" />
 
                 <action
-                    android:name="android.intent.action.TIMEZONE_CHANGED"/>
+                    android:name="android.intent.action.TIMEZONE_CHANGED" />
 
                 <action
-                    android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                    android:name="android.intent.action.MY_PACKAGE_REPLACED" />
 
             </intent-filter>
 
