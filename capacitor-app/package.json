@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build"
+    "build": "vite build",
+    "prebuild": "node scripts/build-plant-database.mjs"
   },
   "dependencies": {
     "@capacitor/android": "6.1.2",
