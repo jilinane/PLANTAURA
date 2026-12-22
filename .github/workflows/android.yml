@@ -2,18 +2,13 @@ name: PlantAura APK
 
 on:
   workflow_dispatch:
-
   push:
-    branches:
-      - main
 
 permissions:
   contents: read
 
 jobs:
-
   build:
-
     runs-on: ubuntu-latest
 
     steps:
@@ -22,94 +17,104 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK
+      - name: Build PlantAura APK
         run: |
-          sdkmanager \
-            "platforms;android-36" \
-            "build-tools;36.0.0"
+          set -euo pipefail
 
-      - name: Check project files
-        run: |
-          echo "Project files:"
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
 
-          ls -la
+          echo "Android SDK: $SDK"
+          echo "Installed platforms:"
+          ls -1 "$SDK/platforms"
 
+          echo "Installed build tools:"
+          ls -1 "$SDK/build-tools"
+
+          PLATFORM="$(find "$SDK/platforms" \
+            -mindepth 1 \
+            -maxdepth 1 \
+            -type d \
+            -name 'android-*' \
+            | sort -V \
+            | tail -n 1)"
+
+          TOOLS="$(find "$SDK/build-tools" \
+            -mindepth 1 \
+            -maxdepth 1 \
+            -type d \
+            | sort -V \
+            | tail -n 1)"
+
+          if [ -z "$PLATFORM" ] || [ -z "$TOOLS" ]; then
+            echo "Android SDK components were not found"
+            exit 1
+          fi
+
+          ANDROID_JAR="$PLATFORM/android.jar"
+
+          echo "Using platform: $PLATFORM"
+          echo "Using build tools: $TOOLS"
+
+          test -f "$ANDROID_JAR"
           test -f AndroidManifest.xml
           test -f MainActivity.java
           test -f assets/index.html
 
-          echo "All files found"
-
-      - name: Prepare directories
-        run: |
           mkdir -p build/classes
           mkdir -p build/dex
           mkdir -p output
 
-      - name: Build Android resources
-        run: |
-          SDK="$ANDROID_HOME"
-          TOOLS="$SDK/build-tools/36.0.0"
+          echo "=== Building resources ==="
 
           "$TOOLS/aapt2" link \
             -o build/base.apk \
-            -I "$SDK/platforms/android-36/android.jar" \
+            -I "$ANDROID_JAR" \
             --manifest AndroidManifest.xml \
             -A assets
 
-      - name: Compile Java
-        run: |
-          SDK="$ANDROID_HOME"
+          echo "=== Compiling Java ==="
 
           javac \
             -encoding UTF-8 \
             -source 8 \
             -target 8 \
-            -classpath "$SDK/platforms/android-36/android.jar" \
+            -classpath "$ANDROID_JAR" \
             -d build/classes \
             MainActivity.java
 
-      - name: Compile DEX
-        run: |
-          SDK="$ANDROID_HOME"
-          TOOLS="$SDK/build-tools/36.0.0"
+          echo "=== Compiling DEX ==="
 
           jar cf build/classes.jar \
             -C build/classes .
 
           "$TOOLS/d8" \
-            --lib "$SDK/platforms/android-36/android.jar" \
+            --lib "$ANDROID_JAR" \
             --min-api 29 \
             --output build/dex \
             build/classes.jar
 
-      - name: Package APK
-        run: |
+          echo "=== Packaging APK ==="
+
           cp build/base.apk build/unsigned.apk
 
-          zip -j \
+          zip -q -j \
             build/unsigned.apk \
             build/dex/classes.dex
 
-      - name: Align APK
-        run: |
-          TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          echo "=== Aligning APK ==="
 
           "$TOOLS/zipalign" \
             -f 4 \
             build/unsigned.apk \
             build/aligned.apk
 
-      - name: Create automatic debug key
-        run: |
+          echo "=== Creating temporary debug key ==="
+
           keytool -genkeypair \
             -keystore build/debug.keystore \
             -storepass android \
@@ -121,9 +126,7 @@ jobs:
             -dname "CN=Android Debug,O=Android,C=US" \
             -noprompt
 
-      - name: Create installable APK
-        run: |
-          TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          echo "=== Signing APK ==="
 
           "$TOOLS/apksigner" sign \
             --ks build/debug.keystore \
@@ -133,19 +136,19 @@ jobs:
             --out output/PlantAura.apk \
             build/aligned.apk
 
-      - name: Verify APK
-        run: |
-          TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          echo "=== Verifying APK ==="
 
           "$TOOLS/apksigner" verify \
             --verbose \
             output/PlantAura.apk
 
-          echo "PlantAura APK created successfully"
+          test -s output/PlantAura.apk
+
+          echo "=== APK READY ==="
 
           ls -lh output/PlantAura.apk
 
-      - name: Download PlantAura
+      - name: Upload PlantAura APK
         uses: actions/upload-artifact@v4
         with:
           name: PlantAura
