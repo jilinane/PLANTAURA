@@ -34,15 +34,19 @@ for (let offset = 0; records.size < target && offset < 100000; offset += limit) 
     if (!taxon.canonicalName || taxon.rank !== 'SPECIES' || taxon.taxonomicStatus !== 'ACCEPTED') continue;
     const scientific = taxon.canonicalName.trim();
     const key = scientific.toLowerCase();
+    const vernacular = Array.isArray(taxon.vernacularNames) ? taxon.vernacularNames : [];
+    const russianNames = vernacular.filter(n => ['ru', 'rus'].includes(String(n.language || '').toLowerCase())).map(n => n.vernacularName).filter(Boolean);
+    const englishNames = vernacular.filter(n => ['en', 'eng'].includes(String(n.language || '').toLowerCase())).map(n => n.vernacularName).filter(Boolean);
     const old = records.get(key);
     if (old) {
-      records.set(key, { ...old, scientific, family: old.family || taxon.family || '', gbifKey: taxon.key });
+      records.set(key, { ...old, scientific, family: old.family || taxon.family || '', gbifKey: taxon.key, commonName: old.commonName || russianNames[0] || englishNames[0] || '', aliases: [...new Set([...(old.aliases || []), ...russianNames, ...englishNames])] });
     } else {
       records.set(key, {
         id: `gbif-${taxon.key}`,
         name: scientific,
         scientific,
-        commonName: '',
+        commonName: russianNames[0] || englishNames[0] || '',
+        aliases: [...new Set([...russianNames, ...englishNames])],
         category: taxon.family || 'Семейство не указано',
         family: taxon.family || '',
         synonyms: [],
