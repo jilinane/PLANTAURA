@@ -14,7 +14,8 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 const read = (key, fallback) => { try { const x=JSON.parse(localStorage.getItem(key)); return x ?? fallback; } catch { return fallback; } };
 let plants = read(KEY_PLANTS, read('plantaura-plants', []));
 if (!localStorage.getItem(KEY_PLANTS) && plants.length) { plants = plants.map(p=>({...p, lastWatered:p.lastWatered||null, history:p.history||[], seasons:p.seasons||{spring:p.interval||7,summer:p.interval||7,fall:p.interval||10,winter:p.interval||14}})); localStorage.setItem(KEY_PLANTS,JSON.stringify(plants)); }
-let settings = read(KEY_SETTINGS, {brightnessLux:null,brightnessLabel:'Не измерена',seasonMode:'auto',ai:{provider:'qwen',endpoint:'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',model:'qwen-plus',apiKey:''}});\nsettings = {...settings, seasonMode:settings.seasonMode||'auto', ai:{provider:'qwen',endpoint:'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',model:'qwen-plus',apiKey:'',...(settings.ai||{})}};
+let settings = read(KEY_SETTINGS, {brightnessLux:null,brightnessLabel:'Не измерена',seasonMode:'auto',ai:{provider:'qwen',endpoint:'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',model:'qwen-plus',apiKey:''}});
+settings = {...settings, seasonMode:settings.seasonMode||'auto', ai:{provider:'qwen',endpoint:'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',model:'qwen-plus',apiKey:'',...(settings.ai||{})}};
 let activeTab = 'garden';
 let catalogLimit = 24;
 let toastTimer;
