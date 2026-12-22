@@ -143,78 +143,38 @@ function bind(){
  
  document.querySelector('#plant-photo')?.addEventListener('change',e=>preparePlantPhoto(e.target.files?.[0]));
 }
-function saveAi(){
- const provider=document.querySelector('#ai-provider').value;
- settings.ai={provider,endpoint:document.querySelector('#ai-endpoint').value.trim(),model:document.querySelector('#ai-model').value.trim(),apiKey:document.querySelector('#ai-key').value.trim()};
- if(!settings.ai.endpoint||!settings.ai.model||!settings.ai.apiKey){showToast('Заполни адрес API, модель и ключ');return;}
- saveSettings();render();showToast('Настройки ИИ сохранены');
+function savePlantNetKey(){
+ const key=document.querySelector('#plantnet-key').value.trim();
+ if(!key){showToast('Вставь ключ Pl@ntNet API');return;}
+ settings.plantnetApiKey=key;saveSettings();render();showToast('Ключ распознавания сохранён');
 }
-function localPlantAdvice(prompt){
- const q=prompt.toLocaleLowerCase('ru');
- const found=[...plants,...catalog].find(p=>q.includes(String(p.name||'').toLocaleLowerCase('ru'))||q.includes(String(p.scientific||'').toLocaleLowerCase('ru')));
- const p=found||null, item=p?.catalogId?plantItem(p):p;
- const lines=[];
- if(p) lines.push('Растение: '+p.name+(p.scientific?' ('+p.scientific+')':'')+'.');
- if(/желт|жёлт|yellow/.test(q)) lines.push('Если желтеют листья: проверь влажность грунта на глубине 2–3 см, наличие воды в поддоне, дренаж и состояние корней. Один старый нижний лист может желтеть естественно; массовое пожелтение требует проверки условий.');
- if(/вял|поник|опуска|droop/.test(q)) lines.push('При увядании сначала проверь грунт: сухой ком и постоянно мокрый ком требуют противоположных действий. Не поливай автоматически, пока не проверена влажность.');
- if(/коричнев|сух(ие|ие кончики)|кончик|brown/.test(q)) lines.push('Сухие кончики часто связаны с пересушкой воздуха, нерегулярным поливом или накоплением солей. Проверь качество воды, влажность и отсутствие сквозняка.');
- if(/вредител|паутин|клещ|тля|мошк|липк/.test(q)) lines.push('Осмотри нижнюю сторону листьев, пазухи и молодые побеги. Изолируй растение от остальных до определения вредителя; не применяй препараты без точной идентификации.');
- if(/полив|поливать|вода|water/.test(q)) lines.push('Перед поливом проверь верхний слой и глубину грунта, массу горшка и наличие воды в поддоне. Календарный интервал — только напоминание, не команда поливать.');
- if(/свет|освещ|окн|солнц|ламп/.test(q)) lines.push('Оцени освещение именно на уровне листьев в течение дня. Яркий рассеянный свет обычно безопаснее резкого полуденного солнца; при перестановке приучай постепенно.');
- if(/пересад|горш|корн/.test(q)) lines.push('Пересаживай, когда корни освоили объём горшка или грунт потерял структуру. Новый горшок обычно берут лишь немного больше корневого кома, с дренажными отверстиями.');
- if(item?.light) lines.push('Справочник для этого растения: освещение — '+item.light+'.');
- if(item?.humidity) lines.push('Предпочтительная влажность: '+item.humidity+'.');
- if(item?.care) lines.push('Рекомендация справочника: '+item.care);
- if(item?.toxicity) lines.push('Безопасность: '+item.toxicity);
- if(lines.length===0) lines.push('Начни с трёх проверок: влажность грунта, освещение на уровне листьев и осмотр нижней стороны листьев на вредителей. Напиши название растения и опиши симптомы, когда они появились и как часто ты поливаешь.');
- lines.push('Это базовая справка, не диагноз. Если пришлёшь фото и условия содержания, можно будет сузить возможные причины.');
- return lines.join('\n\n');
-}
-function plantKnowledgeFor(prompt){
- const q=prompt.toLocaleLowerCase('ru');
- const tokens=q.split(/[^a-zа-яё0-9]+/i).filter(x=>x.length>3);
- const relevant=catalog.map(p=>({p,score:tokens.reduce((n,w)=>n+([p.name,p.scientific,p.category,p.description,p.care,p.light].join(' ').toLocaleLowerCase('ru').includes(w)?1:0),0)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,6).map(x=>x.p);
- const owned=plants.map(p=>{const x=plantItem(p);return {name:p.name,latin:p.species,location:p.location,lastWatered:p.lastWatered,seasons:p.seasons,care:x?{light:x.light,humidity:x.humidity,temperature:x.temperature,care:x.care,toxicity:x.toxicity}:null};});
- return {owned,relevant:relevant.map(p=>({name:p.name,latin:p.scientific,description:p.description,light:p.light,humidity:p.humidity,temperature:p.temperature,care:p.care,toxicity:p.toxicity,spring:p.spring,summer:p.summer,fall:p.fall,winter:p.winter}))};
-}
-async function loadLocalAI(){
- if(localEngine||localAiLoading)return;
- if(!navigator.gpu){showToast('WebGPU недоступен в этом Android WebView. Попробуй обновить Android System WebView и Chrome.');return;}
- localAiLoading=true;localAiProgress='Подключаю WebLLM…';render();
+async function preparePlantPhoto(file){
+ if(!file||!file.type.startsWith('image/')){showToast('Выбери файл изображения');return;}
+ if(file.size>18*1024*1024){showToast('Фото слишком большое. Максимум 18 МБ.');return;}
  try{
-  if(!localWebLLM)localWebLLM=await import('https://esm.run/@mlc-ai/web-llm@0.2.79');
-  const list=localWebLLM.prebuiltAppConfig.model_list,choice=document.querySelector('#local-model')?.value||'auto';
-  const large=list.find(m=>/Qwen2\.5-1\.5B-Instruct-q4f16_1-MLC/i.test(m.model_id));
-  const small=list.find(m=>/Qwen2\.5-0\.5B-Instruct-q4/i.test(m.model_id));
-  const first=choice==='qwen15'?large:choice==='qwen05'?small:(large||small);
-  if(!first)throw new Error('Модель Qwen не найдена в списке WebLLM.');
-  const candidates=[first];if(choice==='auto'&&large&&small&&first.model_id!==small.model_id)candidates.push(small);
-  let lastError;
-  for(const model of candidates){try{
-   localAiProgress='Загружаю '+model.model_id;const el=document.querySelector('#local-ai-status');if(el)el.textContent=localAiProgress;
-   localEngine=await localWebLLM.CreateMLCEngine(model.model_id,{initProgressCallback:r=>{localAiProgress=r.text;const node=document.querySelector('#local-ai-status');if(node)node.textContent=r.text;}});
-   localAiModelId=model.model_id;break;
-  }catch(err){lastError=err;localEngine=null;if(choice!=='auto')throw err;}}
-  if(!localEngine)throw lastError||new Error('Не удалось запустить Qwen.');
-  localAiProgress='Модель загружена и готова. Она останется в кэше устройства.';showToast('Локальная нейросеть готова.');
- }catch(err){console.error(err);localAiProgress='Ошибка: '+(err.message||String(err));showToast('Загрузка не удалась. Проверь WebGPU, память и интернет.');}
- finally{localAiLoading=false;render();}
+  const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});
+  const img=await new Promise((resolve,reject)=>{const el=new Image();el.onload=()=>resolve(el);el.onerror=reject;el.src=data;});
+  const scale=Math.min(1,1600/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+  pendingImage={dataUrl:canvas.toDataURL('image/jpeg',0.88),name:file.name};
+  const preview=document.querySelector('#image-preview');if(preview)preview.innerHTML='<div class="photo-preview-card"><img src="'+pendingImage.dataUrl+'" alt="Предпросмотр"><span>'+esc(file.name)+'</span><button type="button" class="secondary" data-action="remove-photo">Убрать фото</button></div>';
+  const button=document.querySelector('#identify-submit');if(button)button.disabled=false;showToast('Фото готово к распознаванию');
+ }catch(err){showToast('Не удалось открыть изображение');}
 }
-async function unloadLocalAI(){if(localEngine){try{await localEngine.unload();}catch(e){console.warn(e);}localEngine=null;}localAiProgress='Выгружена из оперативной памяти; кэш модели сохранён.';render();showToast('Нейросеть выгружена из памяти.');}
-async function askAI(e){
- e.preventDefault();const form=e.currentTarget,prompt=new FormData(form).get('prompt').trim();if(!prompt&&!pendingImage)return;
- const image=pendingImage,log=document.querySelector('#chat-log');if(image&&!(settings.ai||{}).apiKey){showToast('Сначала подключи API с поддержкой фото в Настройках');return;}let userHtml=esc(prompt||'Определи растение и оцени его состояние.')+(image?'<br><img class="chat-photo" src="'+image.dataUrl+'" alt="Фото растения">':'');
- log.insertAdjacentHTML('beforeend','<div class="chat-message user">'+userHtml+'</div><div class="chat-message assistant" id="ai-pending">Анализирую…</div>');form.reset();pendingImage=null;const preview=document.querySelector('#image-preview');if(preview)preview.innerHTML='';const pending=document.querySelector('#ai-pending');
- try{const ai=settings.ai||{};
- if(image){if(!ai.apiKey)throw new Error('Для анализа фото подключи API в Настройках. Локальная Qwen пока не умеет распознавать изображения.');localAiBusy=true;const model=ai.provider==='qwen'?'qwen3-vl-plus':ai.model;
- const system='Ты — PlantAura, эксперт по комнатным растениям и фитопатологии. Проанализируй фото: предположи вид и уверенность; опиши видимые симптомы; назови 2–4 возможные причины по вероятности; оцени повреждение как лёгкое, умеренное или сильное; предложи безопасные проверки и действия на 24–72 часа. Не выдавай гипотезу за диагноз, не назначай препараты без подтверждения вредителя или болезни, не делай выводов о корнях по фото листьев. Запроси дополнительные фото, если нужно. Предупреди, что оценка предварительная. Контекст каталога и коллекции: '+JSON.stringify(plantKnowledgeFor(prompt));
- const response=await fetch(ai.endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+ai.apiKey},body:JSON.stringify({model:model,messages:[{role:'system',content:system},{role:'user',content:[{type:'text',text:prompt||'Определи растение и оцени его состояние по фото.'},{type:'image_url',image_url:{url:image.dataUrl,detail:'high'}}]}],temperature:0.25,max_tokens:900})});const data=await response.json();if(!response.ok)throw new Error(data.error?.message||'Ошибка API: '+response.status);const answer=data.choices?.[0]?.message?.content;if(!answer)throw new Error('Модель не вернула анализ изображения.');pending.textContent=Array.isArray(answer)?answer.map(x=>x.text||'').join('\n'):answer;
- }else if(localEngine){localAiBusy=true;const knowledge=plantKnowledgeFor(prompt);const system='Ты — PlantAura, русскоязычный ботанический эксперт. Отвечай осторожно, не выдавай гипотезу за диагноз. Перед поливом проси проверить грунт; учитывай сезон, вид растения и токсичность. Справочные данные: '+JSON.stringify(knowledge);const result=await localEngine.chat.completions.create({messages:[{role:'system',content:system},{role:'user',content:prompt}],temperature:0.35,max_tokens:700});const answer=result.choices?.[0]?.message?.content;if(!answer)throw new Error('Модель не вернула ответ.');pending.textContent=answer;
- }else if(!ai.apiKey){pending.textContent=localPlantAdvice(prompt)+'\n\nСначала загрузи локальную нейросеть кнопкой выше.';}
- else{const knowledge=plantKnowledgeFor(prompt);const response=await fetch(ai.endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+ai.apiKey},body:JSON.stringify({model:ai.model,messages:[{role:'system',content:'Ты — русскоязычный ботанический помощник PlantAura. Учитывай справочник и коллекцию: '+JSON.stringify(knowledge)+'. Не выдумывай диагнозы.'},{role:'user',content:prompt}],temperature:0.35})});const data=await response.json();if(!response.ok)throw new Error(data.error?.message||'Ошибка API: '+response.status);const answer=data.choices?.[0]?.message?.content;if(!answer)throw new Error('Пустой ответ модели.');pending.textContent=answer;}
- }catch(err){pending.textContent='Не удалось выполнить анализ: '+(err.message||String(err));}finally{localAiBusy=false;log.scrollTop=log.scrollHeight;}
+async function identifyPlant(){
+ if(!pendingImage){showToast('Сначала добавь фото');return;}
+ if(!settings.plantnetApiKey){showToast('Добавь ключ Pl@ntNet в Настройках');activeTab='settings';render();return;}
+ const button=document.querySelector('#identify-submit'),results=document.querySelector('#identify-results');
+ if(button){button.disabled=true;button.textContent='Определяю…';}if(results)results.innerHTML='<div class="empty">Анализирую изображение…</div>';
+ try{
+  const blob=await (await fetch(pendingImage.dataUrl)).blob();const form=new FormData();form.append('images',blob,'plant.jpg');form.append('organs','auto');form.append('lang','ru');form.append('nb-results','5');
+  const response=await fetch('https://my-api.plantnet.org/v2/identify/all?api-key='+encodeURIComponent(settings.plantnetApiKey),{method:'POST',body:form});
+  const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.message||data.error||('Ошибка сервиса: '+response.status));
+  const items=(data.results||[]).slice(0,5);if(!items.length)throw new Error('Растение не распознано. Попробуй другое фото.');
+  const html=items.map((r,i)=>{const species=r.species||{};const latin=species.scientificNameWithoutAuthor||species.scientificName||'Неизвестный вид';const common=(species.commonNames||[]).slice(0,3).join(', ');const score=Math.round((r.score||0)*100);const match=catalog.find(x=>String(x.scientific||'').toLowerCase()===latin.toLowerCase());return '<article class="identify-result"><b>'+(i+1)+'. '+esc(common||latin)+'</b><i>'+esc(latin)+'</i><span>'+esc(species.family?.scientificName||'')+' · совпадение '+score+'%</span>'+(match?'<button class="secondary" data-action="catalog-details" data-id="'+esc(match.id)+'">Открыть карточку</button>':'')+'</article>';}).join('');
+  results.innerHTML='<h2>Возможные совпадения</h2>'+html+'<p class="hint">Сравни несколько признаков: оценка сервиса не является гарантией.</p>';
+ }catch(err){if(results)results.innerHTML='<div class="empty">'+esc(err.message||'Ошибка распознавания')+'</div>';}
+ finally{const b=document.querySelector('#identify-submit');if(b){b.disabled=!pendingImage;b.textContent='Распознать растение';}}
 }
-async function preparePlantPhoto(file){if(!file||!file.type.startsWith('image/')){showToast('Выбери файл изображения');return;}if(file.size>18*1024*1024){showToast('Фото слишком большое. Максимум 18 МБ.');return;}try{const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});const img=await new Promise((resolve,reject)=>{const el=new Image();el.onload=()=>resolve(el);el.onerror=reject;el.src=data;});const scale=Math.min(1,1600/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);pendingImage={dataUrl:canvas.toDataURL('image/jpeg',0.82),name:file.name};const preview=document.querySelector('#image-preview');if(preview)preview.innerHTML='<div class="photo-preview-card"><img src="'+pendingImage.dataUrl+'" alt="Предпросмотр растения"><span>'+esc(file.name)+'</span><button type="button" class="secondary" data-action="remove-photo">Убрать фото</button></div>';showToast('Фото добавлено к сообщению');}catch(err){showToast('Не удалось открыть это изображение');}}
 async function measureLight(){
  const dialog=document.querySelector('#camera-dialog');
  dialog.querySelector('#camera-content').innerHTML='<div class="dialog-head"><h2>Оценка освещения</h2><button class="close" data-action="close-camera">×</button></div><p>Разреши доступ к камере. Направь её на место, где стоит растение, без вспышки.</p><video id="light-video" autoplay playsinline></video><canvas id="light-canvas" hidden></canvas><button class="primary" data-action="capture-light">Оценить яркость</button>';
