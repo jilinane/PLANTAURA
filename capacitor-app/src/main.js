@@ -12,7 +12,8 @@ const nowDate = () => new Date().toISOString().slice(0,10);
 const ago = n => { const d=new Date(); d.setDate(d.getDate()-n); return d.toISOString().slice(0,10); };
 const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const read = (key, fallback) => { try { const x=JSON.parse(localStorage.getItem(key)); return x ?? fallback; } catch { return fallback; } };
-let plants = read(KEY_PLANTS, []);
+let plants = read(KEY_PLANTS, read('plantaura-plants', []));
+if (!localStorage.getItem(KEY_PLANTS) && plants.length) { plants = plants.map(p=>({...p, lastWatered:p.lastWatered||null, history:p.history||[], seasons:p.seasons||{spring:p.interval||7,summer:p.interval||7,fall:p.interval||10,winter:p.interval||14}})); localStorage.setItem(KEY_PLANTS,JSON.stringify(plants)); }
 let settings = read(KEY_SETTINGS, {brightnessLux:null,brightnessLabel:'Не измерена',ai:{provider:'qwen',endpoint:'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',model:'qwen-plus',apiKey:''}});
 let activeTab = 'garden';
 let catalogLimit = 24;
@@ -74,7 +75,7 @@ function settingsScreen(){
  const ai=settings.ai||{};
  return `<section class="page-intro"><p class="eyebrow">ПЕРСОНАЛИЗАЦИЯ</p><h1>Настройки <span>PlantAura</span></h1><p class="muted">Настрой условия дома и подключение ИИ.</p></section>
  <section class="settings-card"><h2>Освещённость</h2><p>Измерь примерную яркость места, где стоит растение. Поставь телефон рядом с листьями и направь камеру на источник света или окно.</p><button class="primary" data-action="measure-light">Измерить камерой</button><div class="brightness-result" id="brightness-result"><b>${esc(settings.brightnessLabel||'Не измерена')}</b><small>${settings.brightnessLux===null?'Можно также оценить яркость вручную ниже.':'Оценка яркости: '+settings.brightnessLux+' условных единиц'}</small></div>
- <label>Оценка освещения<select id="manual-light"><option value="Не измерена">Выбрать вручную</option><option value="Тень">Тень / очень темно</option><option value="Полутень">Полутень</option><option value="Яркий рассеянный свет">Яркий рассеянный свет</option><option value="Прямое солнце">Прямое солнце</option></select></label>
+ <label>Оценка освещения<select id="manual-light"><option value="Не измерена" ${settings.brightnessLabel==='Не измерена'?'selected':''}>Выбрать вручную</option><option value="Тень" ${settings.brightnessLabel==='Тень'?'selected':''}>Тень / очень темно</option><option value="Полутень" ${settings.brightnessLabel==='Полутень'?'selected':''}>Полутень</option><option value="Яркий рассеянный свет" ${settings.brightnessLabel==='Яркий рассеянный свет'?'selected':''}>Яркий рассеянный свет</option><option value="Прямое солнце" ${settings.brightnessLabel==='Прямое солнце'?'selected':''}>Прямое солнце</option></select></label>
  <p class="hint">Камера даёт приблизительную оценку по яркости изображения, а не точное измерение в люксах. Результат зависит от камеры и экспозиции.</p></section>
  <section class="settings-card"><h2>Подключение ИИ</h2><p>Поддерживаются API, совместимые с форматом OpenAI, включая Qwen через DashScope. Для работы нужен собственный API-ключ провайдера.</p>
  <label>Провайдер<select id="ai-provider"><option value="qwen" ${ai.provider==='qwen'?'selected':''}>Qwen (Alibaba DashScope)</option><option value="openai" ${ai.provider==='openai'?'selected':''}>OpenAI API</option><option value="custom" ${ai.provider==='custom'?'selected':''}>Другой совместимый API</option></select></label>
@@ -143,12 +144,13 @@ function handleAction(action,id){
  if(action==='delete-plant'){if(!confirm('Удалить растение из коллекции?'))return;plants=plants.filter(x=>x.id!==Number(id));savePlants();document.querySelector('#plant-dialog').close();render();showToast('Растение удалено');return;}
  if(action==='save-ai'){saveAi();return;}
  if(action==='measure-light'){measureLight();return;}
+ if(action==='capture-light')return;
  if(action==='export'){const blob=new Blob([JSON.stringify(plants,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='plantaura-collection.json';a.click();URL.revokeObjectURL(url);return;}
  if(action==='clear-all'){if(!confirm('Точно удалить всю коллекцию?'))return;plants=[];savePlants();render();showToast('Коллекция очищена');}
 }
 function bind(){
  app.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{activeTab=b.dataset.tab;catalogLimit=24;render();}));
- app.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>handleAction(b.dataset.action,b.dataset.id)));
+
  document.querySelector('#catalog-search')?.addEventListener('input',()=>{catalogLimit=24;drawCatalog();});
  document.querySelector('#catalog-category')?.addEventListener('change',()=>{catalogLimit=24;drawCatalog();});
  document.querySelector('#ai-form')?.addEventListener('submit',askAI);
@@ -186,6 +188,6 @@ async function measureLight(){
  });
 }
 function closeCamera(){const d=document.querySelector('#camera-dialog');d._stream?.getTracks().forEach(t=>t.stop());d.close();}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-action="close-camera"]');if(b)closeCamera();});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const action=b.dataset.action;if(action==='close-camera'){closeCamera();return;}if(action==='capture-light')return;handleAction(action,b.dataset.id);});
 document.addEventListener('change',e=>{if(e.target.id==='manual-light'){settings.brightnessLabel=e.target.value;settings.brightnessLux=null;saveSettings();const r=document.querySelector('#brightness-result');if(r)r.innerHTML='<b>'+esc(settings.brightnessLabel)+'</b><small>Выбрано вручную</small>'; }});
 render();
