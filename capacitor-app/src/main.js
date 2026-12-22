@@ -127,7 +127,7 @@ function handleAction(action,id){
  if(action==='edit-save'){const p=plants.find(x=>x.id===Number(id));if(!p)return;const d=document.querySelector('#plant-dialog');p.seasons=p.seasons||{};seasonKeys.forEach(k=>p.seasons[k]=Number(d.querySelector('[data-season="'+k+'"]').value));p.interval=p.seasons[season()];p.location=d.querySelector('#edit-location').value.trim();savePlants();d.close();render();showToast('Настройки ухода сохранены');return;}
  if(action==='delete-plant'){if(!confirm('Удалить растение из коллекции?'))return;plants=plants.filter(x=>x.id!==Number(id));savePlants();document.querySelector('#plant-dialog').close();render();showToast('Растение удалено');return;}
  if(action==='choose-photo'){document.querySelector('#plant-photo')?.click();return;}
- if(action==='remove-photo'){pendingImage=null;const p=document.querySelector('#image-preview');if(p)p.innerHTML='';const f=document.querySelector('#plant-photo');if(f)f.value='';return;}
+ if(action==='remove-photo'){pendingImage=null;const p=document.querySelector('#image-preview');if(p)p.innerHTML='';const f=document.querySelector('#plant-photo');if(f)f.value='';const b=document.querySelector('#identify-submit');if(b)b.disabled=true;return;}
  if(action==='save-plantnet'){savePlantNetKey();return;}
  if(action==='identify-plant'){identifyPlant();return;}
  if(action==='measure-light'){measureLight();return;}
@@ -140,6 +140,7 @@ function bind(){
 
  document.querySelector('#catalog-search')?.addEventListener('input',()=>{catalogLimit=24;drawCatalog();});
  document.querySelector('#catalog-category')?.addEventListener('change',()=>{catalogLimit=24;drawCatalog();});
+ document.querySelector('#plant-photo')?.addEventListener('change',e=>preparePlantPhoto(e.target.files?.[0]));
  
  document.querySelector('#plant-photo')?.addEventListener('change',e=>preparePlantPhoto(e.target.files?.[0]));
 }
