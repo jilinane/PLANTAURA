@@ -1,4 +1,6 @@
 import './style.css';
+import catalogData from './catalog.json';
+const catalog = catalogData.plants;
 
 const starterPlants = [
   { id: 1, name: 'Монстера', species: 'Monstera deliciosa', location: 'Гостиная', interval: 7, lastWatered: daysAgo(5), emoji: '🌿' },
@@ -66,6 +68,11 @@ function render() {
         <div><p class="eyebrow">ВАША КОЛЛЕКЦИЯ</p><h2>Мои растения</h2></div>
         <button class="add-button" id="add-open" aria-label="Добавить растение">＋</button>
       </section>
+      <section class="catalog-panel">
+        <div class="catalog-heading"><div><p class="eyebrow">СПРАВОЧНИК</p><h2>Каталог растений <span>500</span></h2></div></div>
+        <input id="catalog-search" class="catalog-search" type="search" placeholder="Найти растение или латинское название…" autocomplete="off">
+        <div id="catalog-results" class="catalog-results"></div>
+      </section>
       <section class="plant-list">
         ${plants.length ? plants.map(plant => {
           const overdue = needsWater(plant);
@@ -99,6 +106,35 @@ function render() {
       </form>
     </dialog>
   `;
+
+  const search = document.querySelector('#catalog-search');
+  const results = document.querySelector('#catalog-results');
+  function drawCatalog(query = '') {
+    const q = query.trim().toLocaleLowerCase('ru');
+    const matches = catalog.filter(item => !q || [item.name, item.scientific, item.category, item.description].join(' ').toLocaleLowerCase('ru').includes(q)).slice(0, 8);
+    results.innerHTML = matches.length ? matches.map(item => `
+      <button class="catalog-result" data-catalog="${escapeHtml(item.id)}">
+        <span class="catalog-leaf">🌿</span><span class="catalog-result-info"><b>${escapeHtml(item.name)}</b><small>${escapeHtml(item.scientific)}</small></span><span class="catalog-plus">＋</span>
+      </button>`).join('') : '<p class="catalog-empty">Ничего не найдено. Попробуйте другое название.</p>';
+    results.querySelectorAll('[data-catalog]').forEach(button => button.addEventListener('click', () => {
+      const item = catalog.find(entry => entry.id === button.dataset.catalog);
+      if (!item || plants.some(plant => plant.catalogId === item.id)) return;
+      plants.unshift({
+        id: Date.now(),
+        catalogId: item.id,
+        name: item.name,
+        species: item.scientific,
+        location: 'Мой дом',
+        interval: Number(item.interval) || 7,
+        lastWatered: daysAgo(0),
+        emoji: '🌱'
+      });
+      save();
+      render();
+    }));
+  }
+  drawCatalog();
+  search.addEventListener('input', () => drawCatalog(search.value));
 
   document.querySelector('#add-open').addEventListener('click', () => document.querySelector('#plant-dialog').showModal());
   document.querySelector('#close-dialog').addEventListener('click', () => document.querySelector('#plant-dialog').close());
