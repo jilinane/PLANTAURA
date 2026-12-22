@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const seed = JSON.parse(await fs.readFile(path.join(root, 'src/catalog.json'), 'utf8'));
-const target = 10000;
+const target = 20000;
 const limit = 1000;
 const records = new Map();
 for (const plant of seed.plants || []) records.set(String(plant.scientific || plant.id).toLowerCase(), plant);
@@ -68,8 +68,8 @@ for (let offset = 0; records.size < target && offset < 100000; offset += limit) 
 }
 
 const plants = [...records.values()].slice(0, target);
-if (plants.length < 10000) {
-  throw new Error(`PlantAura database build stopped: only ${plants.length} accepted vascular plant species were retrieved; at least 10,000 are required.`);
+if (plants.length < 20000) {
+  throw new Error(`PlantAura database build stopped: only ${plants.length} accepted vascular plant species were retrieved; at least 20,000 are required.`);
 }
 const output = {
   source: 'PlantAura curated profiles + GBIF Backbone Taxonomy (GBIF API; taxonomy records are not care recommendations)',
@@ -78,4 +78,4 @@ const output = {
   plants
 };
 await fs.writeFile(path.join(root, 'src/catalog.generated.json'), JSON.stringify(output));
-console.log(`PlantAura catalogue generated: ${plants.length.toLocaleString()} taxa (${seed.plants.length} curated seed profiles).`);
+console.log(`PlantAura offline catalogue generated: ${plants.length.toLocaleString()} taxa (${seed.plants.length} curated seed profiles).`);
