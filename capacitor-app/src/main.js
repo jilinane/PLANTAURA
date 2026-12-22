@@ -162,7 +162,8 @@ function bind(){
 
  document.querySelector('#catalog-search')?.addEventListener('input',()=>{catalogLimit=24;drawCatalog();});
  document.querySelector('#catalog-category')?.addEventListener('change',()=>{catalogLimit=24;drawCatalog();});
- document.querySelector('#ai-form')?.addEventListener('submit',askAI);\n document.querySelector('#plant-photo')?.addEventListener('change',e=>preparePlantPhoto(e.target.files?.[0]));
+ document.querySelector('#ai-form')?.addEventListener('submit',askAI);
+ document.querySelector('#plant-photo')?.addEventListener('change',e=>preparePlantPhoto(e.target.files?.[0]));
 }
 function saveAi(){
  const provider=document.querySelector('#ai-provider').value;
