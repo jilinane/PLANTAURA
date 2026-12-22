@@ -1,8 +1,16 @@
-# PlantAura
+# PlantAura — приложение для ухода за растениями
 
-Standalone Vite + Capacitor Android app. This initial build includes a local plant collection, watering intervals, and local-device storage.
+PlantAura — русскоязычное приложение для ведения домашней коллекции растений и напоминаний о проверке почвы перед поливом.
 
-## Build locally
+## Возможности текущей версии
+- Личная коллекция растений с сохранением данных на устройстве.
+- Добавление растения вручную или из справочника.
+- Поиск по русскому и латинскому названию.
+- Справочник из 500 растений с русскими названиями и категориями.
+- Карточки с освещением, влажностью, температурой, ориентировочными интервалами полива по сезонам и предупреждениями о токсичности.
+- Отметка выполненного полива.
+
+## Сборка Android APK
 ```sh
 npm install
 npm run build
@@ -12,13 +20,16 @@ cd android
 ./gradlew assembleDebug
 ```
 
-The first version does not yet include AI model downloads or on-device inference. Plant records are stored locally on the device.
+GitHub Actions автоматически собирает APK при изменениях в папке `capacitor-app`. Готовый APK публикуется как артефакт запуска workflow.
 
-## Plant catalog attribution
+## Важно
+Рекомендации по поливу являются ориентировочными: перед поливом всегда проверяйте влажность почвы. Сведения о токсичности и уходе носят справочный характер.
 
-The app includes an adapted subset of 500 entries from **Plantfolio Common Plants** by Luminoid, version 1.11.0. The source dataset is licensed under **CC BY-NC-SA 4.0**. This catalog adaptation must be attributed, shared under the same license, and is not permitted for commercial use under that license.
+### Источник справочника
+Использован адаптированный набор из 500 записей **Plantfolio Common Plants** проекта Luminoid, версия 1.11.0. Лицензия источника — **CC BY-NC-SA 4.0**. Производный справочник распространяется на тех же условиях и не предназначен для коммерческого использования без отдельного разрешения правообладателя.
 
-Source: https://github.com/Luminoid/plantfolio-common-plants  
-License: https://creativecommons.org/licenses/by-nc-sa/4.0/
+Источник: https://github.com/Luminoid/plantfolio-common-plants  
+Лицензия: https://creativecommons.org/licenses/by-nc-sa/4.0/
 
-The catalog includes common/scientific names and general care fields. Watering intervals are reminders only; always check soil moisture and the needs of the individual plant.
+## План развития
+Следующие этапы: расширенные индивидуальные инструкции по уходу, календарь задач, уведомления Android, фотографии растений, резервное копирование и подключение AI-помощника с проверкой ответов по справочным данным.
