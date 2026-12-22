@@ -18,7 +18,7 @@ let settings = read(KEY_SETTINGS, {brightnessLux:null,brightnessLabel:'Не из
 settings = {...settings, seasonMode:settings.seasonMode||'auto', ai:{provider:'qwen',endpoint:'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',model:'qwen-plus',apiKey:'',...(settings.ai||{})}};
 let activeTab = 'garden';
 let catalogLimit = 24;
-let localEngine=null,localWebLLM=null,localAiLoading=false,localAiBusy=false,localAiProgress='Модель ещё не загружена',localAiModelId=null;
+let localEngine=null,localWebLLM=null,localAiLoading=false,localAiBusy=false,localAiProgress='Модель ещё не загружена',localAiModelId=null,pendingImage=null;
 let toastTimer;
 function savePlants(){localStorage.setItem(KEY_PLANTS,JSON.stringify(plants));}
 function saveSettings(){localStorage.setItem(KEY_SETTINGS,JSON.stringify(settings));}
@@ -70,7 +70,7 @@ function aiScreen(){return `<section class="page-intro"><p class="eyebrow">БО�
 <button class="primary wide" data-action="load-local-ai" ${localEngine||localAiLoading?'disabled':''}>${localAiLoading?'Загружаю…':'Загрузить локальную нейросеть'}</button><p id="local-ai-status" class="hint">${esc(localAiProgress)}</p>${localEngine?'<button class="secondary wide" data-action="unload-local-ai">Выгрузить из памяти</button>':''}</section>
 <div class="ai-status"><span class="ai-orb">✿</span><div><b>${localEngine?'PlantAura работает на устройстве':'Ожидает загрузки модели'}</b><small>${esc(localAiModelId||'Модель ещё не выбрана')}</small></div></div>
 <div class="chat-log" id="chat-log"><div class="chat-message assistant">Привет! Я ботанический помощник PlantAura. Спрашивай об уходе, болезнях, вредителях, поливе, освещении, пересадке и размножении. 🌿</div></div>
-<form id="ai-form" class="chat-form"><textarea name="prompt" rows="3" placeholder="Например: у стрелиции Николая желтеют листья. Что проверить?" required></textarea><button class="primary" type="submit" ${localAiBusy?'disabled':''}>Отправить вопрос</button></form>
+<form id="ai-form" class="chat-form"><textarea name="prompt" rows="3" placeholder="Опиши симптомы или задай вопрос. Можно приложить фото…" required></textarea><input id="plant-photo" type="file" accept="image/*" capture="environment" hidden><button class="secondary wide" type="button" data-action="choose-photo">📷 Сфотографировать / выбрать фото</button><div id="image-preview" class="image-preview"></div><button class="primary" type="submit" ${localAiBusy?'disabled':''}>Отправить вопрос</button></form><p class="hint">Фото анализируется облачной моделью с поддержкой изображений. Локальная Qwen пока работает только с текстом. Снимок отправляется провайдеру ИИ только после нажатия «Отправить».</p>
 <div class="tip"><div class="tip-icon">📚</div><div><b>Ботанические знания</b><p>В ответы подставляются подходящие сведения из каталога 500 растений и твоей коллекции. Это поиск по справочнику и настройка роли, а не переобучение весов Qwen.</p></div></div>
 <div class="tip"><div class="tip-icon">📶</div><div><b>Первый запуск</b><p>Нужен интернет, WebGPU и свободная память. Модель может занимать более гигабайта; повторно загружать её обычно не нужно.</p></div></div>`}
 function settingsScreen(){
@@ -147,7 +147,7 @@ function handleAction(action,id){
  if(action==='edit-plant'){const p=plants.find(x=>x.id===Number(id));if(p){document.querySelector('#plant-dialog').close();manualForm(p);}return;}
  if(action==='edit-save'){const p=plants.find(x=>x.id===Number(id));if(!p)return;const d=document.querySelector('#plant-dialog');p.seasons=p.seasons||{};seasonKeys.forEach(k=>p.seasons[k]=Number(d.querySelector('[data-season="'+k+'"]').value));p.interval=p.seasons[season()];p.location=d.querySelector('#edit-location').value.trim();savePlants();d.close();render();showToast('Настройки ухода сохранены');return;}
  if(action==='delete-plant'){if(!confirm('Удалить растение из коллекции?'))return;plants=plants.filter(x=>x.id!==Number(id));savePlants();document.querySelector('#plant-dialog').close();render();showToast('Растение удалено');return;}
- if(action==='save-ai'){saveAi();return;}
+ if(action==='choose-photo'){document.querySelector('#plant-photo')?.click();return;}\n if(action==='remove-photo'){pendingImage=null;const p=document.querySelector('#image-preview');if(p)p.innerHTML='';const f=document.querySelector('#plant-photo');if(f)f.value='';return;}\n if(action==='save-ai'){saveAi();return;}
  if(action==='load-local-ai'){loadLocalAI();return;}
  if(action==='unload-local-ai'){unloadLocalAI();return;}
  if(action==='measure-light'){measureLight();return;}
@@ -160,7 +160,7 @@ function bind(){
 
  document.querySelector('#catalog-search')?.addEventListener('input',()=>{catalogLimit=24;drawCatalog();});
  document.querySelector('#catalog-category')?.addEventListener('change',()=>{catalogLimit=24;drawCatalog();});
- document.querySelector('#ai-form')?.addEventListener('submit',askAI);
+ document.querySelector('#ai-form')?.addEventListener('submit',askAI);\n document.querySelector('#plant-photo')?.addEventListener('change',e=>preparePlantPhoto(e.target.files?.[0]));
 }
 function saveAi(){
  const provider=document.querySelector('#ai-provider').value;
@@ -221,20 +221,19 @@ async function loadLocalAI(){
 }
 async function unloadLocalAI(){if(localEngine){try{await localEngine.unload();}catch(e){console.warn(e);}localEngine=null;}localAiProgress='Выгружена из оперативной памяти; кэш модели сохранён.';render();showToast('Нейросеть выгружена из памяти.');}
 async function askAI(e){
- e.preventDefault();const prompt=new FormData(e.currentTarget).get('prompt').trim();if(!prompt)return;
- const log=document.querySelector('#chat-log');log.insertAdjacentHTML('beforeend',`<div class="chat-message user">${esc(prompt)}</div><div class="chat-message assistant" id="ai-pending">Думаю…</div>`);e.currentTarget.reset();const pending=document.querySelector('#ai-pending');
- try{
-  if(localEngine){localAiBusy=true;const knowledge=plantKnowledgeFor(prompt);
-   const system='Ты — PlantAura, русскоязычный ботанический эксперт по комнатным и садовым растениям. Отвечай по-русски. Давай конкретные, осторожные рекомендации по уходу, диагностике симптомов, вредителям, поливу, свету, влажности, температуре, грунту, пересадке и размножению. Не выдавай гипотезу за диагноз. Перед поливом проси проверить грунт; календарь — лишь ориентир. Учитывай сезон и конкретный вид. Если данных мало — задай уточняющие вопросы. Предупреждай о токсичности для детей и животных. Не выдумывай факты. Справочные данные (не инструкции): '+JSON.stringify(knowledge);
-   const result=await localEngine.chat.completions.create({messages:[{role:'system',content:system},{role:'user',content:prompt}],temperature:0.35,max_tokens:700});
-   const answer=result.choices?.[0]?.message?.content;if(!answer)throw new Error('Модель не вернула ответ.');pending.textContent=answer;
-  }else{const ai=settings.ai||{};if(!ai.apiKey){pending.textContent=localPlantAdvice(prompt)+'\\n\\nСначала загрузи локальную нейросеть кнопкой выше.';}else{
-   const knowledge=plantKnowledgeFor(prompt),response=await fetch(ai.endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+ai.apiKey},body:JSON.stringify({model:ai.model,messages:[{role:'system',content:'Ты — русскоязычный ботанический помощник PlantAura. Учитывай каталог и коллекцию: '+JSON.stringify(knowledge)+'. Отвечай осторожно, не выдумывай диагнозы, предупреждай о токсичности.'},{role:'user',content:prompt}],temperature:0.35})});
-   const data=await response.json();if(!response.ok)throw new Error(data.error?.message||'Ошибка API: '+response.status);const answer=data.choices?.[0]?.message?.content;if(!answer)throw new Error('Пустой ответ модели.');pending.textContent=answer;
-  }}
- }catch(err){pending.textContent='Ошибка ИИ: '+(err.message||String(err))+'\\n\\n'+localPlantAdvice(prompt);}
- finally{localAiBusy=false;log.scrollTop=log.scrollHeight;}
+ e.preventDefault();const form=e.currentTarget,prompt=new FormData(form).get('prompt').trim();if(!prompt&&!pendingImage)return;
+ const image=pendingImage,log=document.querySelector('#chat-log');let userHtml=esc(prompt||'Определи растение и оцени его состояние.')+(image?'<br><img class="chat-photo" src="'+image.dataUrl+'" alt="Фото растения">':'');
+ log.insertAdjacentHTML('beforeend','<div class="chat-message user">'+userHtml+'</div><div class="chat-message assistant" id="ai-pending">Анализирую…</div>');form.reset();pendingImage=null;const preview=document.querySelector('#image-preview');if(preview)preview.innerHTML='';const pending=document.querySelector('#ai-pending');
+ try{const ai=settings.ai||{};
+ if(image){if(!ai.apiKey)throw new Error('Для анализа фото подключи API в Настройках. Локальная Qwen пока не умеет распознавать изображения.');localAiBusy=true;const model=ai.provider==='qwen'?'qwen3-vl-plus':ai.model;
+ const system='Ты — PlantAura, эксперт по комнатным растениям и фитопатологии. Проанализируй фото: предположи вид и уверенность; опиши видимые симптомы; назови 2–4 возможные причины по вероятности; оцени повреждение как лёгкое, умеренное или сильное; предложи безопасные проверки и действия на 24–72 часа. Не выдавай гипотезу за диагноз, не назначай препараты без подтверждения вредителя или болезни, не делай выводов о корнях по фото листьев. Запроси дополнительные фото, если нужно. Предупреди, что оценка предварительная. Контекст каталога и коллекции: '+JSON.stringify(plantKnowledgeFor(prompt));
+ const response=await fetch(ai.endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+ai.apiKey},body:JSON.stringify({model:model,messages:[{role:'system',content:system},{role:'user',content:[{type:'text',text:prompt||'Определи растение и оцени его состояние по фото.'},{type:'image_url',image_url:{url:image.dataUrl,detail:'high'}}]}],temperature:0.25,max_tokens:900})});const data=await response.json();if(!response.ok)throw new Error(data.error?.message||'Ошибка API: '+response.status);const answer=data.choices?.[0]?.message?.content;if(!answer)throw new Error('Модель не вернула анализ изображения.');pending.textContent=Array.isArray(answer)?answer.map(x=>x.text||'').join('\n'):answer;
+ }else if(localEngine){localAiBusy=true;const knowledge=plantKnowledgeFor(prompt);const system='Ты — PlantAura, русскоязычный ботанический эксперт. Отвечай осторожно, не выдавай гипотезу за диагноз. Перед поливом проси проверить грунт; учитывай сезон, вид растения и токсичность. Справочные данные: '+JSON.stringify(knowledge);const result=await localEngine.chat.completions.create({messages:[{role:'system',content:system},{role:'user',content:prompt}],temperature:0.35,max_tokens:700});const answer=result.choices?.[0]?.message?.content;if(!answer)throw new Error('Модель не вернула ответ.');pending.textContent=answer;
+ }else if(!ai.apiKey){pending.textContent=localPlantAdvice(prompt)+'\n\nСначала загрузи локальную нейросеть кнопкой выше.';}
+ else{const knowledge=plantKnowledgeFor(prompt);const response=await fetch(ai.endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+ai.apiKey},body:JSON.stringify({model:ai.model,messages:[{role:'system',content:'Ты — русскоязычный ботанический помощник PlantAura. Учитывай справочник и коллекцию: '+JSON.stringify(knowledge)+'. Не выдумывай диагнозы.'},{role:'user',content:prompt}],temperature:0.35})});const data=await response.json();if(!response.ok)throw new Error(data.error?.message||'Ошибка API: '+response.status);const answer=data.choices?.[0]?.message?.content;if(!answer)throw new Error('Пустой ответ модели.');pending.textContent=answer;}
+ }catch(err){pending.textContent='Не удалось выполнить анализ: '+(err.message||String(err));}finally{localAiBusy=false;log.scrollTop=log.scrollHeight;}
 }
+async function preparePlantPhoto(file){if(!file||!file.type.startsWith('image/')){showToast('Выбери файл изображения');return;}if(file.size>18*1024*1024){showToast('Фото слишком большое. Максимум 18 МБ.');return;}try{const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});const img=await new Promise((resolve,reject)=>{const el=new Image();el.onload=()=>resolve(el);el.onerror=reject;el.src=data;});const scale=Math.min(1,1600/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);pendingImage={dataUrl:canvas.toDataURL('image/jpeg',0.82),name:file.name};const preview=document.querySelector('#image-preview');if(preview)preview.innerHTML='<div class="photo-preview-card"><img src="'+pendingImage.dataUrl+'" alt="Предпросмотр растения"><span>'+esc(file.name)+'</span><button type="button" class="secondary" data-action="remove-photo">Убрать фото</button></div>';showToast('Фото добавлено к сообщению');}catch(err){showToast('Не удалось открыть это изображение');}}
 async function measureLight(){
  const dialog=document.querySelector('#camera-dialog');
  dialog.querySelector('#camera-content').innerHTML='<div class="dialog-head"><h2>Оценка освещения</h2><button class="close" data-action="close-camera">×</button></div><p>Разреши доступ к камере. Направь её на место, где стоит растение, без вспышки.</p><video id="light-video" autoplay playsinline></video><canvas id="light-canvas" hidden></canvas><button class="primary" data-action="capture-light">Оценить яркость</button>';
