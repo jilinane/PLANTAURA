@@ -183,7 +183,7 @@ function localPlantAdvice(prompt){
  if(item?.toxicity) lines.push('Безопасность: '+item.toxicity);
  if(lines.length===0) lines.push('Начни с трёх проверок: влажность грунта, освещение на уровне листьев и осмотр нижней стороны листьев на вредителей. Напиши название растения и опиши симптомы, когда они появились и как часто ты поливаешь.');
  lines.push('Это базовая справка, не диагноз. Если пришлёшь фото и условия содержания, можно будет сузить возможные причины.');
- return lines.join('\\n\\n');
+ return lines.join('\n\n');
 }
 async function askAI(e){
  e.preventDefault();const ai=settings.ai||{},prompt=new FormData(e.currentTarget).get('prompt').trim();if(!prompt)return;
@@ -196,7 +196,7 @@ async function askAI(e){
   const data=await response.json();if(!response.ok)throw new Error(data.error?.message||'Ошибка API: '+response.status);
   const answer=data.choices?.[0]?.message?.content;if(!answer)throw new Error('Модель вернула пустой ответ.');
   pending.textContent=answer;
- }catch(err){pending.textContent='Не удалось связаться с внешней моделью ('+err.message+').\\n\\n'+localPlantAdvice(prompt);}
+ }catch(err){pending.textContent='Не удалось связаться с внешней моделью ('+err.message+').'+'\n\n'+localPlantAdvice(prompt);}
  log.scrollTop=log.scrollHeight;
 }
 async function measureLight(){
