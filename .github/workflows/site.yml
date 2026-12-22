@@ -3,9 +3,8 @@ name: PlantAura Site
 on:
   workflow_dispatch:
   push:
-    paths:
-      - 'capacitor-app/**'
-      - '.github/workflows/site.yml'
+    branches:
+      - main
 
 permissions:
   contents: read
