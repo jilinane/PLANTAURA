@@ -19,6 +19,7 @@ try { if (saved) { const parsed = JSON.parse(saved); if (Array.isArray(parsed)) 
 const app = document.querySelector('#app');
 let activeTab = 'garden';
 let selectedCatalogItem = null;
+let catalogLimit = 12;
 
 function save() { localStorage.setItem('plantaura-plants', JSON.stringify(plants)); }
 function escapeHtml(value) {
@@ -81,12 +82,14 @@ function drawCatalog() {
   const cat=category.value;
   const matches=catalog.filter(item=>(!cat||item.category===cat)&&(!q||[item.name,item.scientific,item.category].join(' ').toLocaleLowerCase('ru').includes(q)));
   count.textContent=`Найдено: ${matches.length} из ${catalog.length}`;
-  results.innerHTML=matches.slice(0,12).map(item=>{
+  results.innerHTML=matches.slice(0,catalogLimit).map(item=>{
     const added=plants.some(p=>p.catalogId===item.id);
     return `<article class="catalog-result"><button class="catalog-open" data-open-catalog="${escapeHtml(item.id)}"><span class="catalog-leaf">🌿</span><span class="catalog-result-info"><b>${escapeHtml(item.name)}</b><small>${escapeHtml(item.scientific)}</small><small class="catalog-category">${escapeHtml(item.category)}</small></span></button><button class="catalog-plus" data-add-catalog="${escapeHtml(item.id)}" ${added?'disabled':''}>${added?'✓':'＋'}</button></article>`;
   }).join('')||'<p class="catalog-empty">Ничего не найдено. Попробуйте другое название.</p>';
+  if(matches.length>catalogLimit) results.insertAdjacentHTML('beforeend', '<button class="show-more" id="catalog-more">Показать ещё растения</button>');
   results.querySelectorAll('[data-open-catalog]').forEach(b=>b.addEventListener('click',()=>showCatalogDetails(b.dataset.openCatalog)));
   results.querySelectorAll('[data-add-catalog]').forEach(b=>b.addEventListener('click',()=>addCatalogPlant(b.dataset.addCatalog)));
+  document.querySelector('#catalog-more')?.addEventListener('click',()=>{catalogLimit+=12;drawCatalog();});
 }
 function addCatalogPlant(id) {
   const item=catalog.find(x=>x.id===id); if(!item||plants.some(p=>p.catalogId===id))return;
@@ -119,8 +122,8 @@ function showPlantCare(id) {
   dialog.querySelector('[data-add-from-details]')?.remove();
 }
 function bindEvents() {
-  document.querySelector('#catalog-search').addEventListener('input',drawCatalog);
-  document.querySelector('#catalog-category').addEventListener('change',drawCatalog);
+  document.querySelector('#catalog-search').addEventListener('input',()=>{catalogLimit=12;drawCatalog();});
+  document.querySelector('#catalog-category').addEventListener('change',()=>{catalogLimit=12;drawCatalog();});
   document.querySelector('#add-open').addEventListener('click',()=>document.querySelector('#plant-dialog').showModal());
   document.querySelector('#close-dialog').addEventListener('click',()=>document.querySelector('#plant-dialog').close());
   document.querySelector('#plant-form').addEventListener('submit',event=>{
