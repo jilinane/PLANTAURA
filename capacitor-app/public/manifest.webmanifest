@@ -1,6 +1,8 @@
 {
-  "name": "PlantAura",
+  "name": "PlantAura — уход за растениями",
   "short_name": "PlantAura",
+  "description": "Русскоязычный помощник по уходу за растениями",
+  "lang": "ru",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#101b18",
