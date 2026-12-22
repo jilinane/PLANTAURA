@@ -33,7 +33,7 @@ function nav(){return `<nav class="bottom-nav">
 <button data-tab="garden" class="${activeTab==='garden'?'nav-active':''}"><span>⌂</span><small>Мой сад</small></button>
 <button data-tab="catalog" class="${activeTab==='catalog'?'nav-active':''}"><span>▦</span><small>Каталог</small></button>
 <button data-tab="care" class="${activeTab==='care'?'nav-active':''}"><span>♡</span><small>Уход</small></button>
-<button data-tab="identify" class="${activeTab==='ai'?'nav-active':''}"><span>✧</span><small>Фото-ID</small></button>
+<button data-tab="identify" class="${activeTab==='identify'?'nav-active':''}"><span>⌕</span><small>Фото-ID</small></button>
 <button data-tab="settings" class="${activeTab==='settings'?'nav-active':''}"><span>⚙</span><small>Настройки</small></button>
 </nav>`;}
 function header(){return `<header class="topbar"><div class="brand-mark">✿</div><div><div class="brand">PlantAura</div><div class="tagline">ВАШ ЗЕЛЁНЫЙ МИР</div></div><div class="top-spacer"></div><span class="season-chip">${seasonNames[season()]}</span></header>`;}
@@ -71,11 +71,12 @@ function render(){
  app.innerHTML=header()+`<main id="screen">${activeTab==='garden'?gardenScreen():activeTab==='catalog'?catalogScreen():activeTab==='care'?careScreen():activeTab==='identify'?identifyScreen():settingsScreen()}</main>`+nav()+`<dialog id="plant-dialog"></dialog><dialog id="camera-dialog"><div id="camera-content"></div></dialog>`;
  bind();
  if(activeTab==='catalog')drawCatalog();
+ if(activeTab==='settings'){const seasonSelect=document.querySelector('#season-mode');if(seasonSelect)seasonSelect.value=settings.seasonMode||'auto';const lightSelect=document.querySelector('#manual-light');if(lightSelect)lightSelect.value=settings.brightnessLabel||'Не измерена';}
 }
 function drawCatalog(){
  const search=document.querySelector('#catalog-search');if(!search)return;
  const q=search.value.trim().toLocaleLowerCase('ru'),cat=document.querySelector('#catalog-category').value;
- const matches=catalog.filter(x=>(!cat||x.category===cat)&&(!q||[x.name,x.scientific,x.category].join(' ').toLocaleLowerCase('ru').includes(q)));
+ const matches=catalog.filter(x=>(!cat||x.category===cat)&&(!q||[x.name,x.scientific,x.category,x.family,x.commonName,...(x.synonyms||[]),...(x.aliases||[])].join(' ').toLocaleLowerCase('ru').includes(q)));
  document.querySelector('#catalog-count').textContent='Найдено '+matches.length+' из '+catalog.length;
  const out=document.querySelector('#catalog-results');
  out.innerHTML=matches.slice(0,catalogLimit).map(x=>`<article class="catalog-result"><button class="catalog-open" data-action="catalog-details" data-id="${esc(x.id)}"><span class="catalog-leaf">🌿</span><span class="catalog-result-info"><b>${esc(x.name)}</b><small>${esc(x.scientific)}</small><small>${esc(x.category)}</small></span></button><button class="catalog-plus" data-action="catalog-add" data-id="${esc(x.id)}" ${plants.some(p=>p.catalogId===x.id)?'disabled':''}>${plants.some(p=>p.catalogId===x.id)?'✓':'＋'}</button></article>`).join('')||'<p class="catalog-empty">Ничего не найдено.</p>';
