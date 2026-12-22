@@ -33,7 +33,7 @@ function nav(){return `<nav class="bottom-nav">
 <button data-tab="garden" class="${activeTab==='garden'?'nav-active':''}"><span>⌂</span><small>Мой сад</small></button>
 <button data-tab="catalog" class="${activeTab==='catalog'?'nav-active':''}"><span>▦</span><small>Каталог</small></button>
 <button data-tab="care" class="${activeTab==='care'?'nav-active':''}"><span>♡</span><small>Уход</small></button>
-<button data-tab="ai" class="${activeTab==='ai'?'nav-active':''}"><span>✧</span><small>ИИ-помощник</small></button>
+<button data-tab="identify" class="${activeTab==='ai'?'nav-active':''}"><span>✧</span><small>Фото-ID</small></button>
 <button data-tab="settings" class="${activeTab==='settings'?'nav-active':''}"><span>⚙</span><small>Настройки</small></button>
 </nav>`;}
 function header(){return `<header class="topbar"><div class="brand-mark">✿</div><div><div class="brand">PlantAura</div><div class="tagline">ВАШ ЗЕЛЁНЫЙ МИР</div></div><div class="top-spacer"></div><span class="season-chip">${seasonNames[season()]}</span></header>`;}
