@@ -174,7 +174,7 @@ async function identifyPlant(){
   const items=(data.results||[]).slice(0,5);if(!items.length)throw new Error('Растение не распознано. Попробуй другое фото.');
   const html=items.map((r,i)=>{const species=r.species||{};const latin=species.scientificNameWithoutAuthor||species.scientificName||'Неизвестный вид';const common=(species.commonNames||[]).slice(0,3).join(', ');const score=Math.round((r.score||0)*100);const match=catalog.find(x=>String(x.scientific||'').toLowerCase()===latin.toLowerCase());return '<article class="identify-result"><b>'+(i+1)+'. '+esc(common||latin)+'</b><i>'+esc(latin)+'</i><span>'+esc(species.family?.scientificName||'')+' · совпадение '+score+'%</span>'+(match?'<button class="secondary" data-action="catalog-details" data-id="'+esc(match.id)+'">Открыть карточку</button>':'')+'</article>';}).join('');
   results.innerHTML='<h2>Возможные совпадения</h2>'+html+'<p class="hint">Сравни несколько признаков: оценка сервиса не является гарантией.</p>';
- }catch(err){if(results)results.innerHTML='<div class="empty">'+esc(err.message||'Ошибка распознавания')+'</div>';}
+ }catch(err){let message=err.message||'Ошибка распознавания';if(/CORS|Origin not allowed|Failed to fetch|NetworkError/i.test(message)){message='Pl@ntNet заблокировал запрос по CORS. В настройках API-ключа включи “Expose my API key” и добавь https://localhost в Authorized domains для Android APK, а https://jilinane.github.io — для веб-версии. Сохрани настройки ключа и попробуй снова.';}if(results)results.innerHTML='<div class="empty">'+esc(message)+'</div>';}
  finally{const b=document.querySelector('#identify-submit');if(b){b.disabled=!pendingImage;b.textContent='Распознать растение';}}
 }
 async function measureLight(){
