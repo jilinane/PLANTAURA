@@ -106,3 +106,16 @@ dialog input{width:100%;padding:11px;border:1px solid #52695a;border-radius:10px
 
 /* Фото-диагностика растений */
 .image-preview{display:grid;gap:8px}.photo-preview-card{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid #b8df9d33;border-radius:12px;background:#ffffff08}.photo-preview-card img{width:66px;height:66px;object-fit:cover;border-radius:9px}.photo-preview-card span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:10px;color:#b8c8bd}.photo-preview-card button{flex-shrink:0;padding:8px;font-size:10px}.chat-photo{display:block;max-width:210px;max-height:230px;object-fit:cover;border-radius:10px;margin-top:8px}.chat-form .secondary{margin:0}
+
+.photo-id-card{display:flex;flex-direction:column;gap:12px}
+.photo-id-card h2{margin:0}
+.photo-id-card p{line-height:1.55}
+.identify-results{display:flex;flex-direction:column;gap:12px;margin:18px 0 90px}
+.identify-result{display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid var(--line,#dce5df);border-radius:16px;background:var(--card,#fff)}
+.identify-result b{font-size:16px}
+.identify-result i{font-size:13px;color:var(--muted,#718078)}
+.identify-result span{font-size:12px;color:var(--muted,#718078)}
+.identify-result button{align-self:flex-start;margin-top:8px}
+.photo-preview-card{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:var(--surface,#f4f7f4)}
+.photo-preview-card img{width:100%;max-height:300px;object-fit:contain;border-radius:10px}
+.photo-preview-card span{font-size:12px;color:var(--muted,#718078)}
