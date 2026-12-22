@@ -40,3 +40,5 @@ dialog h3{font:700 15px Manrope;margin:18px 0 8px}
 .bottom-nav button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:4px;color:#82978a;font-size:19px}
 .bottom-nav button.nav-active{color:#c8e7b3}
 @media(max-width:390px){.plant-card{gap:8px;padding:12px}.plant-emoji{width:46px;height:52px}.plant-action .water-button{padding:7px 8px}.detail-grid{grid-template-columns:1fr}}
+
+.show-more{width:100%;padding:12px;border:1px solid #9bc58a55;border-radius:12px;background:#243d2d;color:#d8edcb;font-size:12px;margin-top:8px}
