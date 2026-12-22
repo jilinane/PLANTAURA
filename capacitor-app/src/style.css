@@ -42,3 +42,64 @@ dialog h3{font:700 15px Manrope;margin:18px 0 8px}
 @media(max-width:390px){.plant-card{gap:8px;padding:12px}.plant-emoji{width:46px;height:52px}.plant-action .water-button{padding:7px 8px}.detail-grid{grid-template-columns:1fr}}
 
 .show-more{width:100%;padding:12px;border:1px solid #9bc58a55;border-radius:12px;background:#243d2d;color:#d8edcb;font-size:12px;margin-top:8px}
+
+/* Новая навигация и полноценные экраны */
+#screen{min-height:calc(100dvh - 154px);padding-bottom:34px}
+.page-intro{padding:12px 4px 18px}
+.page-intro h1{font:800 clamp(34px,9vw,52px)/1.04 Manrope;margin:0;letter-spacing:-1.5px}
+.page-intro h1 span{color:#b8df9d}
+.season-chip{font-size:10px;color:#d4edc3;border:1px solid #b8df9d55;border-radius:20px;padding:7px 10px}
+.bottom-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+.bottom-nav button{padding:3px 0;min-width:0}
+.bottom-nav button span{font-size:20px;line-height:1}
+.bottom-nav button small{font-size:9px;white-space:nowrap}
+.plant-main{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left;border:0;padding:0;background:transparent;color:inherit}
+.plant-main .plant-info{display:grid;gap:4px;min-width:0}
+.plant-main .plant-info b{font:700 14px Manrope}
+.plant-main .plant-info small{display:block;overflow-wrap:anywhere}
+.plant-main .plant-emoji{width:52px;height:58px;flex-shrink:0;border-radius:15px;background:#2a4636;display:grid;place-items:center;font-size:27px}
+.plant-card{align-items:center}
+.plant-action{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.more-button{border:0;background:transparent;color:#b8df9d;font-size:10px;padding:4px}
+.catalog-open{display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-align:left;border:0;background:transparent;color:inherit;padding:0}
+.catalog-result{display:flex;align-items:center;gap:8px}
+.catalog-plus{flex-shrink:0;width:34px;height:34px;border:1px solid #9bc58a66;border-radius:10px;background:#2a4936;color:#d7efc9;font-size:19px}
+.catalog-plus:disabled,.primary:disabled{opacity:.45}
+.care-summary,.ai-status{display:flex;flex-direction:column;gap:5px;padding:16px;border:1px solid #b8df9d33;background:#b8df9d0d;border-radius:16px;margin:12px 0 18px}
+.care-summary b,.ai-status b{font:700 14px Manrope}.care-summary span,.ai-status small{font-size:11px;color:#a7b8ad}
+.care-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px;border:1px solid #ffffff18;border-radius:15px;background:#1b2c23}
+.care-row>div{display:grid;gap:5px;min-width:0}.care-row b{font-size:13px}.care-row small{font-size:10px;color:#a7b8ad}
+.settings-card{padding:18px;margin:14px 0;border:1px solid #ffffff18;border-radius:18px;background:#ffffff08}
+.settings-card h2{font:700 18px Manrope;margin:0 0 8px}.settings-card p{font-size:12px;line-height:1.6;color:#aebeb4}
+.settings-card label{display:grid;gap:7px;margin:13px 0;font-size:11px;color:#b8c8bd}
+.settings-card input,.settings-card select,.catalog-filters select{width:100%;padding:12px;border:1px solid #52695a;border-radius:11px;background:#122019;color:#fff;font-size:13px}
+.primary,.secondary,.danger{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 15px;border-radius:11px;font-size:12px;font-weight:700;cursor:pointer}
+.primary{width:100%;border:0;background:#c8e7b3;color:#173326}
+.secondary{border:1px solid #9bc58a66;background:#263d2f;color:#d7efc9}
+.danger{border:1px solid #b96c6c66;background:#4a2727;color:#ffd6d6}
+.wide{width:100%;margin-top:10px}
+.action-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.season-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.season-grid label{display:grid;gap:5px;font-size:10px;color:#b8c8bd}
+.season-grid input{min-width:0;padding:10px}
+.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.detail-grid>div{min-width:0;padding:11px;border:1px solid #ffffff18;border-radius:11px;background:#ffffff08;display:grid;gap:5px}
+.detail-grid small{font-size:10px;color:#9fb2a5}.detail-grid b{font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.dialog-head h2{font:700 21px Manrope;margin:0 0 12px}
+dialog{max-height:88dvh;overflow-y:auto}
+dialog h3{font:700 14px Manrope;margin:16px 0 8px}
+dialog label{display:grid;gap:6px;margin:12px 0;font-size:11px}
+dialog input{width:100%;padding:11px;border:1px solid #52695a;border-radius:10px;background:#122019;color:#fff}
+.chat-log{height:min(42dvh,390px);overflow:auto;display:flex;flex-direction:column;gap:10px;padding:12px;margin:12px 0;border:1px solid #ffffff18;border-radius:16px;background:#0c1712}
+.chat-message{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;border-radius:13px;font-size:12px;line-height:1.6}
+.chat-message.assistant{background:#20372a;align-self:flex-start;max-width:94%}
+.chat-message.user{background:#35533b;align-self:flex-end;max-width:90%}
+.chat-form{display:grid;gap:8px}.chat-form textarea{width:100%;resize:vertical;padding:13px;border:1px solid #52695a;border-radius:12px;background:#122019;color:#fff;font:13px 'DM Sans',sans-serif}
+.ai-status{flex-direction:row;align-items:center;gap:12px}.ai-status>div{display:grid;gap:4px}.ai-orb{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#c8e7b3;color:#173326;font-size:24px}
+.brightness-result{display:grid;gap:4px;margin:12px 0;padding:13px;border:1px solid #b8df9d33;border-radius:12px;background:#b8df9d0d}
+.brightness-result b{font-size:13px}.brightness-result small,.hint{font-size:10px;color:#9fb2a5;line-height:1.6}
+#light-video{width:100%;max-height:45dvh;object-fit:cover;border-radius:12px;background:#000;margin:12px 0}
+.toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,15px);opacity:0;pointer-events:none;z-index:20;max-width:90vw;padding:12px 16px;border:1px solid #b8df9d55;border-radius:12px;background:#20372a;color:#eaf5e4;font-size:12px;transition:.2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.show-more{width:100%;padding:12px;border:1px solid #9bc58a55;border-radius:12px;background:#243d2d;color:#d8edcb;font-size:12px;margin-top:8px}
+@media(max-width:380px){.bottom-nav button small{font-size:8px}.plant-card{padding:11px;gap:7px}.plant-main .plant-emoji{width:42px;height:48px}.plant-action .water-button{padding:7px}.action-row{grid-template-columns:1fr}}
