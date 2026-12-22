@@ -13,6 +13,12 @@ PlantAura — русскоязычное приложение для домаш�
 ## Активация распознавания по фото
 Создайте бесплатный ключ на https://my.plantnet.org/ и сохраните его в приложении: Настройки → Распознавание по фото. Бесплатный тариф Pl@ntNet позволяет выполнять до 500 определений в сутки. Ключ хранится в локальных настройках устройства; не публикуйте его в репозитории.
 
+**Важно для Android APK (CORS):** в аккаунте Pl@ntNet откройте настройки API-ключа, включите **Expose my API key**, а в **Authorized domains** добавьте отдельными строками:
+- `https://localhost` — Android APK (стандартный origin Capacitor Android).
+- `https://jilinane.github.io` — веб-версия GitHub Pages.
+
+Сохраните настройки ключа. Для APK недостаточно разрешить только домен GitHub Pages: Android WebView отправляет запросы с origin `https://localhost`.
+
 ## Сборка Android APK
 ```sh
 npm install
