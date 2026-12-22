@@ -16,3 +16,27 @@ dialog{width:min(92%,440px);border:1px solid #46604e;border-radius:22px;backgrou
 .catalog-search{margin:0 0 12px;border-radius:13px;background:#122019;border-color:#405b49;color:#fff;padding:14px;font-size:13px}
 .catalog-results{display:grid;gap:7px}.catalog-result{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:10px;border:1px solid #ffffff12;border-radius:13px;background:#1b2c23;color:#edf4ef}
 .catalog-leaf{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#2a4636;font-size:18px}.catalog-result-info{display:grid;gap:3px;min-width:0;flex:1}.catalog-result-info b{font-size:12px}.catalog-result-info small{font-size:10px;color:#9fb2a5;overflow-wrap:anywhere}.catalog-plus{color:#c8e7b3;font-size:20px}.catalog-empty{color:#a7b8ad;font-size:12px;padding:8px}
+
+/* Русскоязычный каталог и карточки ухода */
+.plant-main{display:flex;align-items:center;gap:13px;flex:1;min-width:0;text-align:left;border:0;padding:0;background:transparent;color:inherit}
+.plant-info{display:grid;gap:4px;min-width:0}.plant-info b{font:700 15px Manrope}.plant-info small{display:block;overflow-wrap:anywhere}
+.plant-action{flex-shrink:0}.more-button{border:0;background:transparent;color:#b8df9d;font-size:11px;padding:4px}
+.catalog-filters{margin:0 0 8px}.catalog-filters select{width:100%;padding:11px;border:1px solid #405b49;border-radius:12px;background:#172820;color:#eaf3eb;font-size:12px}
+.catalog-count{font-size:10px;color:#9fb2a5;margin:5px 2px 10px}
+.catalog-result{display:flex;align-items:center;gap:8px;padding:8px 10px}
+.catalog-open{display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-align:left;border:0;background:transparent;color:inherit;padding:0}
+.catalog-plus{flex-shrink:0;width:34px;height:34px;border:1px solid #9bc58a66;border-radius:10px;background:#2a4936;color:#d7efc9;font-size:19px}
+.catalog-plus:disabled{opacity:.65;background:#26362d}
+.catalog-category{color:#b8df9d!important}
+dialog{max-height:88vh;overflow:auto}
+dialog p{font-size:13px;line-height:1.65;color:#c4d1c8}
+.latin-name{font-style:italic;color:#a6c69b!important;font-size:12px!important;margin-top:-12px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:18px 0}
+.detail-grid div{padding:12px;border:1px solid #ffffff18;border-radius:12px;background:#ffffff08;display:grid;gap:6px}
+.detail-grid small{font-size:10px;color:#9fb2a5}.detail-grid b{font-size:12px;line-height:1.4}
+dialog h3{font:700 15px Manrope;margin:18px 0 8px}
+.toxicity-note{padding:13px;margin:14px 0;border:1px solid #d9a45b55;border-radius:12px;background:#a66b2518}
+.toxicity-note b{color:#f0c17d;font-size:12px}.toxicity-note p{margin:6px 0}
+.bottom-nav button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:4px;color:#82978a;font-size:19px}
+.bottom-nav button.nav-active{color:#c8e7b3}
+@media(max-width:390px){.plant-card{gap:8px;padding:12px}.plant-emoji{width:46px;height:52px}.plant-action .water-button{padding:7px 8px}.detail-grid{grid-template-columns:1fr}}
