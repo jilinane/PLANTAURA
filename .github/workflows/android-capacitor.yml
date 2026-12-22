@@ -8,7 +8,7 @@ on:
       - '.github/workflows/android-capacitor.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: plantaura-android-build
@@ -44,11 +44,9 @@ jobs:
           from pathlib import Path
           p = Path('android/app/src/main/AndroidManifest.xml')
           text = p.read_text()
-          marker = '<manifest '
           if 'android.permission.CAMERA' not in text:
-              text = text.replace(marker, marker, 1)
               pos = text.find('>', text.find('<manifest')) + 1
-              text = text[:pos] + chr(10) + '    <uses-permission android:name=\"android.permission.CAMERA\" />' + text[pos:]
+              text = text[:pos] + chr(10) + '    <uses-permission android:name="android.permission.CAMERA" />' + text[pos:]
           p.write_text(text)
           PY
       - name: Sync Android
@@ -56,10 +54,22 @@ jobs:
       - name: Build debug APK
         working-directory: capacitor-app/android
         run: ./gradlew assembleDebug
-      - name: Upload APK
+      - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: plantaura-debug-apk
           path: capacitor-app/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+      - name: Publish permanent APK download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: PlantAura for Android
+          body: |
+            Latest Android APK build of PlantAura.
+            This release is updated automatically by the Android build workflow.
+          files: capacitor-app/android/app/build/outputs/apk/debug/app-debug.apk
+          name: PlantAura.apk
+          overwrite_files: true
+          make_latest: true
