@@ -3,6 +3,9 @@ name: PlantAura Site
 on:
   workflow_dispatch:
   push:
+    paths:
+      - 'capacitor-app/**'
+      - '.github/workflows/site.yml'
 
 permissions:
   contents: read
@@ -25,11 +28,24 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Prepare website
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install web dependencies
+        working-directory: capacitor-app
+        run: npm install
+
+      - name: Build current PlantAura web app
+        working-directory: capacitor-app
+        run: npm run build
+
+      - name: Verify website output
         run: |
-          test -f assets/index.html
-          mkdir -p _site
-          cp assets/index.html _site/index.html
+          test -s capacitor-app/www/index.html
+          test -s capacitor-app/www/sw.js
+          echo "PlantAura web build is ready"
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
@@ -37,7 +53,7 @@ jobs:
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: capacitor-app/www
 
       - name: Publish website
         id: deployment
