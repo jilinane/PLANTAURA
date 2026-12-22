@@ -109,7 +109,7 @@ function plantDetails(p){
  <div class="detail-grid"><div><small>Освещение</small><b>${esc(item?.light||'Уточнить вручную')}</b></div><div><small>Влажность</small><b>${esc(item?.humidity||'Не указана')}</b></div><div><small>Температура</small><b>${item?.temperature?.join('–')||'—'} °C</b></div><div><small>Место</small><b>${esc(p.location||'Мой дом')}</b></div></div>
  <h3>Интервал полива по сезонам</h3><div class="season-grid">${seasonKeys.map(k=>`<label>${seasonNames[k]}, дней<input type="number" min="1" max="90" data-season="${k}" value="${Number(seasonal[k])}"></label>`).join('')}</div>
  <label>Место расположения<input id="edit-location" value="${esc(p.location||'')}" maxlength="50"></label>
- <div class="action-row"><button class="secondary" data-action="edit-save" data-id="${p.id}">Сохранить уход</button><button class="secondary" data-action="water" data-id="${p.id}">${p.lastWatered===nowDate()?'Отменить полив':'Отметить полив'}</button></div>
+ <div class="action-row"><button class="secondary" data-action="edit-plant" data-id="${p.id}">Изменить растение</button><button class="secondary" data-action="edit-save" data-id="${p.id}">Сохранить уход</button><button class="secondary" data-action="water" data-id="${p.id}">${p.lastWatered===nowDate()?'Отменить полив':'Отметить полив'}</button></div>
  <button class="danger wide" data-action="delete-plant" data-id="${p.id}">Удалить растение</button>
  ${item?'<h3>Рекомендации</h3><p>'+esc(item.care)+'</p><div class="toxicity-note"><b>Токсичность</b><p>'+esc(item.toxicity||'Нет данных')+'</p></div>':''}`;
 }
@@ -140,6 +140,7 @@ function handleAction(action,id){
  if(action==='catalog-add'){const was=plants.length;addCatalog(id);if(plants.length>was)document.querySelector('#plant-dialog')?.close();return;}
  if(action==='more-catalog'){catalogLimit+=24;drawCatalog();return;}
  if(action==='water'){toggleWater(id);return;}
+ if(action==='edit-plant'){const p=plants.find(x=>x.id===Number(id));if(p)manualForm(p);return;}
  if(action==='edit-save'){const p=plants.find(x=>x.id===Number(id));if(!p)return;const d=document.querySelector('#plant-dialog');p.seasons=p.seasons||{};seasonKeys.forEach(k=>p.seasons[k]=Number(d.querySelector('[data-season="'+k+'"]').value));p.interval=p.seasons[season()];p.location=d.querySelector('#edit-location').value.trim();savePlants();d.close();render();showToast('Настройки ухода сохранены');return;}
  if(action==='delete-plant'){if(!confirm('Удалить растение из коллекции?'))return;plants=plants.filter(x=>x.id!==Number(id));savePlants();document.querySelector('#plant-dialog').close();render();showToast('Растение удалено');return;}
  if(action==='save-ai'){saveAi();return;}
@@ -181,7 +182,6 @@ async function measureLight(){
  dialog.showModal();
  try{const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});const video=dialog.querySelector('video');video.srcObject=stream;dialog._stream=stream;}
  catch(e){dialog.querySelector('#camera-content').insertAdjacentHTML('beforeend','<p class="hint">Камера недоступна или доступ запрещён. Выбери освещение вручную в настройках.</p>');}
- dialog.querySelector('[data-action="close-camera"]').addEventListener('click',closeCamera);
  dialog.querySelector('[data-action="capture-light"]').addEventListener('click',()=>{
   const video=dialog.querySelector('video');if(!video.videoWidth){showToast('Камера ещё запускается');return;}
   const canvas=dialog.querySelector('canvas'),ctx=canvas.getContext('2d');canvas.width=80;canvas.height=60;ctx.drawImage(video,0,0,80,60);const pixels=ctx.getImageData(0,0,80,60).data;let sum=0;for(let i=0;i<pixels.length;i+=4)sum+=.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2];const value=Math.round(sum/(pixels.length/4));const label=value<55?'Тень':value<105?'Полутень':value<175?'Яркий рассеянный свет':'Очень ярко — возможно прямое солнце';settings.brightnessLux=value;settings.brightnessLabel=label;saveSettings();closeCamera();render();showToast('Оценка освещения: '+label);
