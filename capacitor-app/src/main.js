@@ -17,6 +17,7 @@ if (!localStorage.getItem(KEY_PLANTS) && plants.length) { plants = plants.map(p=
 let settings = read(KEY_SETTINGS, {brightnessLux:null,brightnessLabel:'Не измерена',seasonMode:'auto',plantnetApiKey:''});
 settings = {...settings, seasonMode:settings.seasonMode||'auto', plantnetApiKey:settings.plantnetApiKey||''};
 delete settings.ai;
+localStorage.setItem(KEY_SETTINGS, JSON.stringify(settings));
 let activeTab = 'garden';
 let catalogLimit = 24;
 let pendingImage=null;
