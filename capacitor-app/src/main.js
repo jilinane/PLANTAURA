@@ -112,7 +112,7 @@ function showCatalogDetails(id) {
 function showPlantCare(id) {
   const plant=plants.find(p=>p.id===id);if(!plant)return;
   const item=catalogForPlant(plant);
-  const html=item?detailsMarkup(item):`<div class="dialog-head"><h2>${escapeHtml(plant.name)}</h2><button class="close" data-close="care-dialog">×</button></div><p>Растение добавлено вручную. Проверьте требования к поливу и освещению по точному ботаническому названию.</p>`;
+  const html=item?detailsMarkup(item).replace('data-close="details-dialog"','data-close="care-dialog"'):`<div class="dialog-head"><h2>${escapeHtml(plant.name)}</h2><button class="close" data-close="care-dialog">×</button></div><p>Растение добавлено вручную. Проверьте требования к поливу и освещению по точному ботаническому названию.</p>`;
   document.querySelector('#care-content').innerHTML=html;
   const dialog=document.querySelector('#care-dialog');dialog.showModal();
   dialog.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>dialog.close()));
