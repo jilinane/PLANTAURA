@@ -1,5 +1,5 @@
 import './style.css';
-import catalogData from './catalog.json';
+import catalogData from './catalog.generated.json';
 
 const catalog = catalogData.plants;
 const KEY_PLANTS = 'plantaura-plants-v2';
@@ -14,11 +14,12 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 const read = (key, fallback) => { try { const x=JSON.parse(localStorage.getItem(key)); return x ?? fallback; } catch { return fallback; } };
 let plants = read(KEY_PLANTS, read('plantaura-plants', []));
 if (!localStorage.getItem(KEY_PLANTS) && plants.length) { plants = plants.map(p=>({...p, lastWatered:p.lastWatered||null, history:p.history||[], seasons:p.seasons||{spring:p.interval||7,summer:p.interval||7,fall:p.interval||10,winter:p.interval||14}})); localStorage.setItem(KEY_PLANTS,JSON.stringify(plants)); }
-let settings = read(KEY_SETTINGS, {brightnessLux:null,brightnessLabel:'Не измерена',seasonMode:'auto',ai:{provider:'qwen',endpoint:'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',model:'qwen-plus',apiKey:''}});
-settings = {...settings, seasonMode:settings.seasonMode||'auto', ai:{provider:'qwen',endpoint:'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',model:'qwen-plus',apiKey:'',...(settings.ai||{})}};
+let settings = read(KEY_SETTINGS, {brightnessLux:null,brightnessLabel:'Не измерена',seasonMode:'auto',plantnetApiKey:''});
+settings = {...settings, seasonMode:settings.seasonMode||'auto', plantnetApiKey:settings.plantnetApiKey||''};
+delete settings.ai;
 let activeTab = 'garden';
 let catalogLimit = 24;
-let localEngine=null,localWebLLM=null,localAiLoading=false,localAiBusy=false,localAiProgress='Модель ещё не загружена',localAiModelId=null,pendingImage=null;
+let pendingImage=null;
 let toastTimer;
 function savePlants(){localStorage.setItem(KEY_PLANTS,JSON.stringify(plants));}
 function saveSettings(){localStorage.setItem(KEY_SETTINGS,JSON.stringify(settings));}
