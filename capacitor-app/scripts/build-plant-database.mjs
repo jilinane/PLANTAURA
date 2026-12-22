@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const seed = JSON.parse(await fs.readFile(path.join(root, 'src/catalog.json'), 'utf8'));
-const target = 20000;
+const target = 10000;
 const limit = 1000;
 const records = new Map();
 for (const plant of seed.plants || []) records.set(String(plant.scientific || plant.id).toLowerCase(), plant);
