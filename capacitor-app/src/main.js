@@ -8,7 +8,7 @@ const app = document.querySelector('#app');
 const seasons = ['весна','лето','осень','зима'];
 const seasonKeys = ['spring','summer','fall','winter'];
 const seasonNames = {spring:'Весна',summer:'Лето',fall:'Осень',winter:'Зима'};
-const nowDate = () => new Date().toISOString().slice(0,10);
+const nowDate = () => { const d=new Date(); return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'); };
 const ago = n => { const d=new Date(); d.setDate(d.getDate()-n); return d.toISOString().slice(0,10); };
 const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const read = (key, fallback) => { try { const x=JSON.parse(localStorage.getItem(key)); return x ?? fallback; } catch { return fallback; } };
@@ -20,7 +20,7 @@ let catalogLimit = 24;
 let toastTimer;
 function savePlants(){localStorage.setItem(KEY_PLANTS,JSON.stringify(plants));}
 function saveSettings(){localStorage.setItem(KEY_SETTINGS,JSON.stringify(settings));}
-function season(){const m=new Date().getMonth()+1;return m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'fall':'winter';}
+function season(){const chosen=settings.seasonMode||'auto';if(chosen!=='auto')return chosen;const m=new Date().getMonth()+1;return m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'fall':'winter';}
 function plantItem(p){return catalog.find(x=>x.id===p.catalogId);}
 function interval(p){return Number(p.seasons?.[season()] || p.interval || 7);}
 function daysSince(d){if(!d)return null;const a=new Date();a.setHours(0,0,0,0);const b=new Date(d+'T00:00:00');return Math.max(0,Math.floor((a-b)/86400000));}
@@ -65,15 +65,16 @@ function careScreen(){
 function aiScreen(){
  const ai=settings.ai||{};
  return `<section class="page-intro"><p class="eyebrow">УМНЫЙ ПОМОЩНИК</p><h1>PlantAura <span>ИИ</span></h1><p class="muted">Задавай вопросы об уходе, болезнях, освещении и пересадке. Ответы можно сверять с карточками растений.</p></section>
- <div class="ai-status"><span class="ai-orb">✧</span><div><b>${ai.apiKey?'ИИ готов к подключению':'Нужно подключить модель'}</b><small>${ai.apiKey?'Модель: '+esc(ai.model):'Добавь API-ключ в настройках ниже.'}</small></div></div>
+ <div class="ai-status"><span class="ai-orb">✧</span><div><b>${ai.apiKey?'Подключена внешняя модель':'Работает локальный помощник'}</b><small>${ai.apiKey?'Модель: '+esc(ai.model):'Базовые советы доступны без ключа. Для генеративного ИИ подключи модель в настройках.'}</small></div></div>
  <div class="chat-log" id="chat-log"><div class="chat-message assistant">Привет! Я помогу разобраться с уходом за растениями. Напиши, что происходит, и укажи название растения. 🌿</div></div>
- <form id="ai-form" class="chat-form"><textarea name="prompt" rows="3" placeholder="Например: у монстеры желтеют нижние листья. Что проверить?" required></textarea><button class="primary" type="submit" ${ai.apiKey?'':'disabled'}>Отправить вопрос</button></form>
+ <form id="ai-form" class="chat-form"><textarea name="prompt" rows="3" placeholder="Например: у монстеры желтеют нижние листья. Что проверить?" required></textarea><button class="primary" type="submit">Отправить вопрос</button></form>
  <div class="tip"><div class="tip-icon">🔒</div><div><b>Конфиденциальность</b><p>Запросы отправляются выбранному ИИ-провайдеру. API-ключ хранится только на этом устройстве. Не отправляй личные данные.</p></div></div>
  <button class="secondary wide" data-tab="settings">Настроить ИИ-модель</button>`;
 }
 function settingsScreen(){
  const ai=settings.ai||{};
- return `<section class="page-intro"><p class="eyebrow">ПЕРСОНАЛИЗАЦИЯ</p><h1>Настройки <span>PlantAura</span></h1><p class="muted">Настрой условия дома и подключение ИИ.</p></section>
+ return `<section class="page-intro"><p class="eyebrow">ПЕРСОНАЛИЗАЦИЯ</p><h1>Настройки <span>PlantAura</span></h1><p class="muted">Настрой сезон, условия дома и подключение ИИ.</p></section>
+ <section class="settings-card"><h2>Время года</h2><p>Автоматический режим учитывает календарь Северного полушария. При необходимости выбери сезон вручную — интервалы ухода сразу пересчитаются.</p><label>Текущий сезон<select id="season-mode"><option value="auto" ${(settings.seasonMode||'auto')==='auto'?'selected':''}>Автоматически</option><option value="spring" ${settings.seasonMode==='spring'?'selected':''}>Весна</option><option value="summer" ${settings.seasonMode==='summer'?'selected':''}>Лето</option><option value="fall" ${settings.seasonMode==='fall'?'selected':''}>Осень</option><option value="winter" ${settings.seasonMode==='winter'?'selected':''}>Зима</option></select></label></section>
  <section class="settings-card"><h2>Освещённость</h2><p>Измерь примерную яркость места, где стоит растение. Поставь телефон рядом с листьями и направь камеру на источник света или окно.</p><button class="primary" data-action="measure-light">Измерить камерой</button><div class="brightness-result" id="brightness-result"><b>${esc(settings.brightnessLabel||'Не измерена')}</b><small>${settings.brightnessLux===null?'Можно также оценить яркость вручную ниже.':'Оценка яркости: '+settings.brightnessLux+' условных единиц'}</small></div>
  <label>Оценка освещения<select id="manual-light"><option value="Не измерена" ${settings.brightnessLabel==='Не измерена'?'selected':''}>Выбрать вручную</option><option value="Тень" ${settings.brightnessLabel==='Тень'?'selected':''}>Тень / очень темно</option><option value="Полутень" ${settings.brightnessLabel==='Полутень'?'selected':''}>Полутень</option><option value="Яркий рассеянный свет" ${settings.brightnessLabel==='Яркий рассеянный свет'?'selected':''}>Яркий рассеянный свет</option><option value="Прямое солнце" ${settings.brightnessLabel==='Прямое солнце'?'selected':''}>Прямое солнце</option></select></label>
  <p class="hint">Камера даёт приблизительную оценку по яркости изображения, а не точное измерение в люксах. Результат зависит от камеры и экспозиции.</p></section>
@@ -105,6 +106,7 @@ function plantDetails(p){
  const seasonal=p.seasons||{spring:p.interval||7,summer:p.interval||7,fall:p.interval||7,winter:p.interval||7};
  return `<div class="dialog-head"><div><p class="eyebrow">МОЁ РАСТЕНИЕ</p><h2>${esc(p.name)}</h2></div><button class="close" data-action="close-dialog">×</button></div>
  <p class="latin-name">${esc(p.species||'')}</p><p class="muted">${esc(last)} · ${isDue(p)?'проверь почву':'по графику'}</p>
+ ${p.history?.length?'<p class="hint">Предыдущие отметки полива: '+p.history.slice(-8).reverse().map(esc).join(' · ')+'</p>':'<p class="hint">История полива появится после первой отметки.</p>'}
  ${item?'<p>'+esc(item.description)+'</p>':''}
  <div class="detail-grid"><div><small>Освещение</small><b>${esc(item?.light||'Уточнить вручную')}</b></div><div><small>Влажность</small><b>${esc(item?.humidity||'Не указана')}</b></div><div><small>Температура</small><b>${item?.temperature?.join('–')||'—'} °C</b></div><div><small>Место</small><b>${esc(p.location||'Мой дом')}</b></div></div>
  <h3>Интервал полива по сезонам</h3><div class="season-grid">${seasonKeys.map(k=>`<label>${seasonNames[k]}, дней<input type="number" min="1" max="90" data-season="${k}" value="${Number(seasonal[k])}"></label>`).join('')}</div>
@@ -150,7 +152,7 @@ function handleAction(action,id){
  if(action==='clear-all'){if(!confirm('Точно удалить всю коллекцию?'))return;plants=[];savePlants();render();showToast('Коллекция очищена');}
 }
 function bind(){
- app.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{activeTab=b.dataset.tab;catalogLimit=24;render();}));
+ app.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{activeTab=b.dataset.tab;catalogLimit=24;render();window.scrollTo(0,0);}));
 
  document.querySelector('#catalog-search')?.addEventListener('input',()=>{catalogLimit=24;drawCatalog();});
  document.querySelector('#catalog-category')?.addEventListener('change',()=>{catalogLimit=24;drawCatalog();});
@@ -162,18 +164,39 @@ function saveAi(){
  if(!settings.ai.endpoint||!settings.ai.model||!settings.ai.apiKey){showToast('Заполни адрес API, модель и ключ');return;}
  saveSettings();render();showToast('Настройки ИИ сохранены');
 }
+function localPlantAdvice(prompt){
+ const q=prompt.toLocaleLowerCase('ru');
+ const found=[...plants,...catalog].find(p=>q.includes(String(p.name||'').toLocaleLowerCase('ru'))||q.includes(String(p.scientific||'').toLocaleLowerCase('ru')));
+ const p=found||null, item=p?.catalogId?plantItem(p):p;
+ const lines=[];
+ if(p) lines.push('Растение: '+p.name+(p.scientific?' ('+p.scientific+')':'')+'.');
+ if(/желт|жёлт|yellow/.test(q)) lines.push('Если желтеют листья: проверь влажность грунта на глубине 2–3 см, наличие воды в поддоне, дренаж и состояние корней. Один старый нижний лист может желтеть естественно; массовое пожелтение требует проверки условий.');
+ if(/вял|поник|опуска|droop/.test(q)) lines.push('При увядании сначала проверь грунт: сухой ком и постоянно мокрый ком требуют противоположных действий. Не поливай автоматически, пока не проверена влажность.');
+ if(/коричнев|сух(ие|ие кончики)|кончик|brown/.test(q)) lines.push('Сухие кончики часто связаны с пересушкой воздуха, нерегулярным поливом или накоплением солей. Проверь качество воды, влажность и отсутствие сквозняка.');
+ if(/вредител|паутин|клещ|тля|мошк|липк/.test(q)) lines.push('Осмотри нижнюю сторону листьев, пазухи и молодые побеги. Изолируй растение от остальных до определения вредителя; не применяй препараты без точной идентификации.');
+ if(/полив|поливать|вода|water/.test(q)) lines.push('Перед поливом проверь верхний слой и глубину грунта, массу горшка и наличие воды в поддоне. Календарный интервал — только напоминание, не команда поливать.');
+ if(/свет|освещ|окн|солнц|ламп/.test(q)) lines.push('Оцени освещение именно на уровне листьев в течение дня. Яркий рассеянный свет обычно безопаснее резкого полуденного солнца; при перестановке приучай постепенно.');
+ if(/пересад|горш|корн/.test(q)) lines.push('Пересаживай, когда корни освоили объём горшка или грунт потерял структуру. Новый горшок обычно берут лишь немного больше корневого кома, с дренажными отверстиями.');
+ if(item?.light) lines.push('Справочник для этого растения: освещение — '+item.light+'.');
+ if(item?.humidity) lines.push('Предпочтительная влажность: '+item.humidity+'.');
+ if(item?.care) lines.push('Рекомендация справочника: '+item.care);
+ if(item?.toxicity) lines.push('Безопасность: '+item.toxicity);
+ if(lines.length===0) lines.push('Начни с трёх проверок: влажность грунта, освещение на уровне листьев и осмотр нижней стороны листьев на вредителей. Напиши название растения и опиши симптомы, когда они появились и как часто ты поливаешь.');
+ lines.push('Это базовая справка, не диагноз. Если пришлёшь фото и условия содержания, можно будет сузить возможные причины.');
+ return lines.join('\\n\\n');
+}
 async function askAI(e){
  e.preventDefault();const ai=settings.ai||{},prompt=new FormData(e.currentTarget).get('prompt').trim();if(!prompt)return;
  const log=document.querySelector('#chat-log');log.insertAdjacentHTML('beforeend',`<div class="chat-message user">${esc(prompt)}</div><div class="chat-message assistant" id="ai-pending">Думаю…</div>`);
  e.currentTarget.reset();const pending=document.querySelector('#ai-pending');
  try{
-  if(!ai.apiKey)throw new Error('Сначала подключи ИИ-модель в настройках.');
+  if(!ai.apiKey){pending.textContent=localPlantAdvice(prompt);log.scrollTop=log.scrollHeight;return;}
   const context=plants.map(p=>p.name+' ('+(p.species||'')+'), место: '+(p.location||'не указано')+', последний полив: '+(p.lastWatered||'не отмечен')).join('; ');
   const response=await fetch(ai.endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+ai.apiKey},body:JSON.stringify({model:ai.model,messages:[{role:'system',content:'Ты — русскоязычный ботанический помощник PlantAura. Отвечай по-русски, структурированно и осторожно. Не выдумывай диагнозы. Сначала уточняй условия и влажность грунта. Учитывай коллекцию пользователя: '+context+'. При вопросах о токсичности предупреждай о риске для детей и животных.'},{role:'user',content:prompt}],temperature:0.4})});
   const data=await response.json();if(!response.ok)throw new Error(data.error?.message||'Ошибка API: '+response.status);
   const answer=data.choices?.[0]?.message?.content;if(!answer)throw new Error('Модель вернула пустой ответ.');
   pending.textContent=answer;
- }catch(err){pending.textContent='Не удалось получить ответ: '+err.message;}
+ }catch(err){pending.textContent='Не удалось связаться с внешней моделью ('+err.message+').\\n\\n'+localPlantAdvice(prompt);}
  log.scrollTop=log.scrollHeight;
 }
 async function measureLight(){
@@ -189,5 +212,5 @@ async function measureLight(){
 }
 function closeCamera(){const d=document.querySelector('#camera-dialog');d._stream?.getTracks().forEach(t=>t.stop());d.close();}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const action=b.dataset.action;if(action==='close-camera'){closeCamera();return;}if(action==='capture-light')return;handleAction(action,b.dataset.id);});
-document.addEventListener('change',e=>{if(e.target.id==='ai-provider'){const ep=document.querySelector('#ai-endpoint'),model=document.querySelector('#ai-model');if(e.target.value==='qwen'){ep.value='https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions';model.value='qwen-plus';}else if(e.target.value==='openai'){ep.value='https://api.openai.com/v1/chat/completions';model.value='gpt-4o-mini';}}if(e.target.id==='manual-light'){settings.brightnessLabel=e.target.value;settings.brightnessLux=null;saveSettings();const r=document.querySelector('#brightness-result');if(r)r.innerHTML='<b>'+esc(settings.brightnessLabel)+'</b><small>Выбрано вручную</small>'; }});
+document.addEventListener('change',e=>{if(e.target.id==='ai-provider'){const ep=document.querySelector('#ai-endpoint'),model=document.querySelector('#ai-model');if(e.target.value==='qwen'){ep.value='https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions';model.value='qwen-plus';}else if(e.target.value==='openai'){ep.value='https://api.openai.com/v1/chat/completions';model.value='gpt-4o-mini';}}if(e.target.id==='manual-light'){settings.brightnessLabel=e.target.value;settings.brightnessLux=null;saveSettings();const r=document.querySelector('#brightness-result');if(r)r.innerHTML='<b>'+esc(settings.brightnessLabel)+'</b><small>Выбрано вручную</small>'; }if(e.target.id==='season-mode'){settings.seasonMode=e.target.value;saveSettings();render();showToast('Сезон обновлён: '+seasonNames[season()]);window.scrollTo(0,0);}});
 render();
